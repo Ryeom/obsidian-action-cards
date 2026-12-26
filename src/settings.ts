@@ -6,8 +6,9 @@ import { editDesign } from "./builder/design-editor";
 import { deleteDesign, initialDesign, type Design, type Kind, type Library, type SavedDesign } from "./designs";
 import { labels, names } from "./builder/preset-picker";
 import { presets } from "./presets";
-import { inlinePresets, parseInline } from "./syntax";
-import { drawInline } from "./inline-button";
+import { inlinePresets } from "./syntax";
+import { drawThumbnail } from "./design-thumbnail";
+import { openTransfer } from "./transfer/modal";
 import { confirmRemoval, editPalette } from "./settings-dialogs";
 import { markdown, newDraft } from "./builder/model";
 import { inlineMarkdown, newInline } from "./builder/inline-model";
@@ -39,16 +40,7 @@ function thumbnail(setting: Setting, design: Design) {
 	setting.settingEl.querySelector(".ac-thumbnail")?.remove();
 	const el = setting.settingEl.createDiv({ cls: "ac-thumbnail", attr: { "aria-hidden": "true" } });
 	setting.settingEl.prepend(el);
-	if (design.kind === "inline") {
-		drawInline(el.createSpan(), { ...parseInline("search|Aa|#"), ...design,
-			color: design.textColor, background: design.color });
-	} else {
-		el.addClass("ac-presets");
-		const frame = el.createSpan();
-		frame.dataset.preset = design.preset;
-		const sample = frame.createSpan({ cls: "ac-sample" });
-		setIcon(sample.createSpan(), "star");
-	}
+	drawThumbnail(el, design);
 }
 
 export class WithButtonsSettingTab extends PluginSettingTab {
@@ -143,7 +135,16 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 						});
 					}
 				}
-			}, ...settings.designs.map(d => this.savedRow(d))]
+			}, ...settings.designs.map(d => this.savedRow(d)), {
+				name: t("프리셋 공유", "Share presets"),
+				render: setting => {
+					setting.settingEl.addClass("ac-share-setting");
+					setting.addButton(btn => btn.setButtonText(t("가져오기", "Import"))
+						.onClick(() => openTransfer(this.plugin, "import")));
+					setting.addButton(btn => btn.setButtonText(t("내보내기", "Export"))
+						.setDisabled(!settings.designs.length).onClick(() => openTransfer(this.plugin, "export")));
+				}
+			}]
 		}, {
 			type: "group", heading: t("색상과 스타일", "Colors and styles"),
 			items: [{

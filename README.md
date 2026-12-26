@@ -42,6 +42,18 @@ Select **Save preset** in either builder, give the design a name and select **Sa
 
 To try the examples without a download, use **Settings → Action Cards → Help → Copy Markdown** and paste into a new note.
 
+## Share presets between vaults
+
+In version 1.6.0 or later, open **Settings → Action Cards → My presets → Share presets**. Try the [starter pack](./docs/starter-presets.json) with two card designs and two inline designs.
+
+1. **Export** lets you select saved designs. Choose **Copy JSON** or **Save to vault**. Files are saved at the vault root as `Action Cards presets.json` with a numeric suffix if needed.
+2. In the destination vault, choose **Import** and select a JSON file, or paste the JSON and select **Preview**.
+3. Review the names and select **Import**. A name collision within the same type gets a new name such as `Aurora (2)`. Identical presets with the same name are unchecked by default.
+
+![Import preview with a name conflict and an identical preset](./docs/import.png)
+
+Only design fields and preset names are shared. Named card palette colors are exported as values. Custom CSS stays local, so a style ID uses the destination vault's matching CSS if present. Imports leave notes, defaults and JavaScript permissions unchanged. Each file supports up to 500 designs and 1 MiB. Invalid files are rejected as a whole.
+
 ## Install or update manually
 
 Requires Obsidian 1.5.7 or later. The plugin was previously named **With Buttons**. Its folder and ID remain `with-buttons`.

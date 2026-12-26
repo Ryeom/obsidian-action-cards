@@ -1,0 +1,51 @@
+{
+  "format": "action-cards-presets",
+  "version": 1,
+  "presets": [
+    {
+      "kind": "card",
+      "preset": "cover",
+      "columns": 0,
+      "ratio": "4:3",
+      "horizontal": false,
+      "imageRatio": 60,
+      "style": "",
+      "colors": [
+        { "color": "#e7e6ff", "textColor": "#44369b" },
+        { "color": "#d6f3eb", "textColor": "#12554c" },
+        { "color": "#ffe1ea", "textColor": "#992650" }
+      ],
+      "name": "Aurora"
+    },
+    {
+      "kind": "card",
+      "preset": "list",
+      "columns": 1,
+      "ratio": "16:9",
+      "horizontal": true,
+      "imageRatio": 35,
+      "style": "",
+      "colors": [
+        { "color": "#dceeff", "textColor": "#16467d" },
+        { "color": "#fff0cf", "textColor": "#824207" }
+      ],
+      "name": "Day planner"
+    },
+    {
+      "kind": "inline",
+      "preset": "marker",
+      "icon": "star",
+      "color": "#ffe57c",
+      "textColor": "#714203",
+      "name": "Spotlight"
+    },
+    {
+      "kind": "inline",
+      "preset": "pill",
+      "icon": "bookmark",
+      "color": "#d6f3eb",
+      "textColor": "#12554c",
+      "name": "Mint bookmark"
+    }
+  ]
+}

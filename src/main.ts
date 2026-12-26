@@ -1,3 +1,4 @@
+import type { TransferModal } from "./transfer/modal";
 import { readLibrary, type Library } from "./designs";
 import { DesignEditor } from "./builder/design-editor";
 import { InlineBuilder, openInlineBuilder } from "./builder/inline-modal";
@@ -15,6 +16,7 @@ import { livePreview } from "./live-preview";
 export default class WithButtonsPlugin extends Plugin {
 	settings: WithButtonsSettings;
 	designer?: DesignEditor;
+	transfer?: TransferModal;
 	private settingsTab?: WithButtonsSettingTab;
 	builder?: CardBuilder | InlineBuilder;
 	cancelFallback?: () => void;
@@ -42,6 +44,7 @@ export default class WithButtonsPlugin extends Plugin {
 		this.register(() => {
 			window.clearTimeout(this.renderTimer);
 			this.cancelFallback?.();
+			this.transfer?.close();
 			this.designer?.close();
 			this.builder?.close();
 			this.renderers.forEach(renderer => renderer.unload());
