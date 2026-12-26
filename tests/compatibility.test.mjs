@@ -16,6 +16,50 @@ const { default: ActionSuggest } = await jiti.import("../src/action-suggest.ts")
 const { default: FileSuggest } = await jiti.import("../src/file-suggest.ts");
 const { default: SettingSuggest } = await jiti.import("../src/setting-suggest.ts");
 
+test("settings refresh uses the legacy renderer before 1.13 and update from 1.13", async t => {
+	const { api } = await jiti.import("obsidian");
+	const { WithButtonsSettingTab } = await jiti.import("../src/settings.ts");
+	const current = api.version;
+	t.after(() => { api.version = current; });
+	const tab = new WithButtonsSettingTab({}, {});
+	const calls = [];
+	tab.containerEl = { isConnected: true, empty: () => calls.push("legacy") };
+	tab.getSettingDefinitions = () => [];
+	api.version = "1.5.7";
+	tab.refresh();
+	tab.containerEl.isConnected = false;
+	tab.refresh();
+	api.version = "1.13.0";
+	tab.update = () => calls.push("update");
+	tab.refresh();
+	assert.deepEqual(calls, ["legacy", "update"]);
+});
+
+test("changing inline presets and unloading remove only the button's colors", async () => {
+	const { drawInline, InlineButtonChild } = await jiti.import("../src/inline-button.ts");
+	const style = {
+		fontSize: "14px",
+		removeProperty(key) { delete this[key === "background-color" ? "backgroundColor" : key]; }
+	};
+	const el = {
+		style, dataset: {}, empty() {}, addClass() {}, createSpan() {},
+		setCssStyles: values => Object.assign(style, values),
+		setCssProps: values => Object.assign(style, values),
+		removeClass() {}, hasClass: () => false, removeAttribute() {}, setText() {}
+	};
+	const button = { label: "test", icon: "none", color: "black", background: "gold" };
+	drawInline(el, { ...button, preset: "marker" });
+	assert.equal(style["--ac-highlight"], "gold");
+	assert.equal(style.backgroundColor, undefined);
+	drawInline(el, { ...button, preset: "pill" });
+	assert.equal(style["--ac-highlight"], undefined);
+	assert.equal(style.backgroundColor, "gold");
+	InlineButtonChild.prototype.onunload.call({ containerEl: el, plugin: { renderers: new Set() } });
+	assert.equal(style.backgroundColor, undefined);
+	assert.equal(style.color, undefined);
+	assert.equal(style.fontSize, "14px");
+});
+
 function context(text) {
 	const [before, after = ""] = text.split("¦");
 	const lines = (before + after).split("\n");

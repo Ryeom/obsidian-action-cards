@@ -24,6 +24,11 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 
 	onload() {
 		if (this.preview) { this.render(); return; }
+		const embed = this.containerEl.closest<HTMLElement>(".cm-embed-block");
+		if (embed) {
+			embed.addClass("ac-card-embed");
+			this.register(() => embed.removeClass("ac-card-embed"));
+		}
 		this.plugin.renderers.add(this);
 		this.registerDomEvent(this.containerEl, "keydown", event => {
 			const target = event.target as HTMLElement | null;
@@ -74,6 +79,13 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 
 	private renderCard(container: HTMLElement, data: CardData, note: NoteData) {
 		const el = container.createDiv({ cls: "card-item" });
+		if (this.block.preset === "cover") {
+			const hills = el.createSvg("svg", {
+				cls: "ac-cover-hills", attr: { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" }
+			});
+			hills.createSvg("path", { attr: { d: "M0 55L28 15L41 37L58 26L100 58V100H0Z", opacity: 0.52 } });
+			hills.createSvg("path", { attr: { d: "M0 42L32 59L62 44L83 29L100 34V100H0Z", opacity: 0.86 } });
+		}
 		const palette = this.plugin.settings.palettes;
 		const bg = displayColor(data.color, note);
 		const color = displayColor(data.textColor, note);
@@ -129,6 +141,7 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 			return;
 		}
 		if (action && (this.block.preset === "minimal" || this.block.preset === "list") && !(only && src)) {
+			el.addClass("ac-has-action-mark");
 			const mark = el.createSpan({ cls: "ac-action-mark", attr: { "aria-hidden": "true" } });
 			setIcon(mark, this.block.preset === "minimal" ? "arrow-up-right" : "chevron-right");
 		}

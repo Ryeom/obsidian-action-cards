@@ -13,7 +13,6 @@
     margin: 0.5rem 0;
     overflow-x: auto;
     overflow-y: visible;
-    scrollbar-width: thin;
 }
 
 /* 2. 개별 카드 아이템 기본 스타일 (default: vertical) */
@@ -232,7 +231,7 @@
 }
 
 /* 편집 모드 컨테이너 확장 */
-.cm-embed-block:has(.card-buttons-container) {
+.cm-embed-block.ac-card-embed {
     max-width: 100%;
 }
 
@@ -509,8 +508,8 @@
     justify-content: center;
     padding: 5px clamp(6px, 6cqw, 16px);
 }
-.card-buttons-container[data-preset="minimal"] .card-info:first-child:has(+ .ac-action-mark),
-.card-buttons-container[data-preset="minimal"][data-direction] .card-info:has(+ .ac-action-mark) {
+.card-buttons-container[data-preset="minimal"] .ac-has-action-mark > .card-info:first-child,
+.card-buttons-container[data-preset="minimal"][data-direction] .ac-has-action-mark > .card-info {
     padding-inline-end: 30px;
 }
 .card-buttons-container[data-preset="minimal"] .card-img-container:not(.is-only-image) {
@@ -608,18 +607,14 @@
     background: radial-gradient(circle at 77% 24%, #fff7cc 0 6%, transparent 6.5%),
         linear-gradient(160deg, var(--ac-paper) 15%, var(--ac-ink) 130%);
 }
-.card-buttons-container[data-preset="cover"] .card-item::before,
-.card-buttons-container[data-preset="cover"] .card-item::after {
-    content: "";
+.card-buttons-container[data-preset="cover"] .ac-cover-hills {
     position: absolute;
-    inset: 16% -5% 0;
-    background: var(--ac-ink);
-    opacity: .52;
-    clip-path: polygon(0 55%,28% 15%,41% 37%,58% 26%,100% 58%,100% 100%,0 100%);
-}
-.card-buttons-container[data-preset="cover"] .card-item::after {
-    opacity: .86;
-    clip-path: polygon(0 42%,32% 59%,62% 44%,83% 29%,100% 34%,100% 100%,0 100%);
+    bottom: 0;
+    left: -5%;
+    width: 110%;
+    height: 84%;
+    fill: var(--ac-ink);
+    pointer-events: none;
 }
 .card-buttons-container[data-preset="cover"] .card-img-container { position: absolute; inset: 0; z-index: 1; }
 .card-buttons-container[data-preset="cover"] .card-icon-container {
@@ -888,7 +883,7 @@
     font-size: var(--font-ui-smaller);
     border-radius: 5px;
 }
-.ac-transfer-row:not(:has(input:checked)) .ac-status { color: var(--text-muted); background: var(--background-secondary); }
+.ac-transfer-row > input:not(:checked) ~ .ac-status { color: var(--text-muted); background: var(--background-secondary); }
 .ac-transfer-error { color: var(--text-error); font-size: var(--font-ui-small); }
 .ac-transfer-error:empty { display: none; }
 .ac-transfer-footer { justify-content: flex-end; flex-wrap: wrap; }

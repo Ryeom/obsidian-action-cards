@@ -18,13 +18,12 @@ export function drawInline(el: HTMLElement, button: ReturnType<typeof parseInlin
 	el.addClass("inline-card-button");
 	if (preset === "classic") delete el.dataset.preset;
 	else el.dataset.preset = preset;
-	el.style.backgroundColor = background ?? "";
+	el.setCssStyles({ backgroundColor: background ?? "", color: color ?? "" });
 	el.style.removeProperty("--ac-highlight");
 	if (preset === "marker" && el.style.backgroundColor) {
-		el.style.setProperty("--ac-highlight", el.style.backgroundColor);
-		el.style.backgroundColor = "";
+		el.setCssProps({ "--ac-highlight": el.style.backgroundColor });
+		el.style.removeProperty("background-color");
 	}
-	el.style.color = color ?? "";
 	if (button.icon !== "none") {
 		const icon = el.createSpan({ cls: "inline-button-icon" });
 		setIcon(icon, button.icon || icons[type] || type);
@@ -44,7 +43,8 @@ export class InlineButtonWidget extends WidgetType {
 	}
 
 	toDOM(view: EditorView) {
-		const span = view.dom.ownerDocument.createElement("span");
+		// Keep the widget in its editor's document, including pop-out windows.
+		const span = view.dom.ownerDocument.createDocumentFragment().createSpan();
 		const child = new InlineButtonChild(span, this.plugin, this.content, this.path);
 		mounted.set(span, child);
 		child.load();
@@ -112,7 +112,8 @@ export class InlineButtonChild extends MarkdownRenderChild {
 			this.containerEl.removeAttribute("aria-disabled");
 			this.containerEl.removeAttribute("title");
 		}
-		this.containerEl.style.backgroundColor = this.containerEl.style.color = "";
+		this.containerEl.style.removeProperty("background-color");
+		this.containerEl.style.removeProperty("color");
 		this.containerEl.style.removeProperty("--ac-highlight");
 		delete this.containerEl.dataset.preset;
 		this.containerEl.removeAttribute("role");

@@ -92,7 +92,8 @@ Action Cards follows the Obsidian interface language. Korean uses the original K
 
 - No account, payment or telemetry. The builders work offline and store buttons in the note. Settings, palettes and custom styles are saved locally.
 - Website actions open the configured destination when clicked. A remote image in `picture` contacts its host when the note renders. Custom CSS can also reference remote assets. Use vault images and local styles to stay offline.
-- Actions can write to the clipboard, change note properties, create files or invoke other plugins. Check buttons in shared notes before using them.
+- File pickers and autocomplete use the vault's file list locally to suggest notes and images. Copy buttons and export tools write to the clipboard on request. Action Cards never reads the clipboard.
+- Actions can change note properties, create files or invoke other plugins. Check buttons in shared notes before using them.
 
 ## Develop
 

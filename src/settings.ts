@@ -1,4 +1,4 @@
-import { App, Notice, PluginSettingTab, Setting, setIcon } from "obsidian";
+import { App, Notice, PluginSettingTab, requireApiVersion, Setting, setIcon } from "obsidian";
 import type WithButtonsPlugin from "./main";
 import { CSSEditModal } from "./style-editor";
 import { strings } from "./i18n";
@@ -35,8 +35,8 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 	constructor(app: App, public plugin: WithButtonsPlugin) { super(app, plugin); }
 
 	refresh() {
-		if ("update" in this && typeof this.update === "function") this.update();
-		else if (this.containerEl?.isConnected) this.display();
+		if (requireApiVersion("1.13.0")) this.update();
+		else if (this.containerEl?.isConnected) this.renderLegacySettings();
 	}
 
 	private async save(change: SettingsChange) {
@@ -50,6 +50,10 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 	}
 
 	display() {
+		this.renderLegacySettings();
+	}
+
+	private renderLegacySettings() {
 		this.containerEl.empty();
 		for (const group of this.getSettingDefinitions()) {
 			new Setting(this.containerEl).setName(group.heading).setHeading();
@@ -69,8 +73,11 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 			render: setting => {
 				thumbnail(setting, initialDesign(kind, settings));
 				setting.addDropdown(drop => {
-					if (card) presets.forEach(id => drop.addOption(id, labels[id][0]));
-					else inlinePresets.forEach(id => drop.addOption(id, names[id]));
+					if (card) {
+						for (const id of presets) drop.addOption(id, labels[id][0]);
+					} else {
+						for (const id of inlinePresets) drop.addOption(id, names[id]);
+					}
 					for (const entry of settings.designs) {
 						if (entry.kind === kind) drop.addOption("saved:" + entry.name, "★ " + entry.name);
 					}
