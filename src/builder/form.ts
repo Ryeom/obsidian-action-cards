@@ -1,3 +1,4 @@
+import { presetPicker } from "./preset-picker";
 import { App, Component, setIcon } from "obsidian";
 import { actionLabels, t } from "./labels";
 import { actions, colors, Draft, DraftCard, ratios } from "./model";
@@ -146,6 +147,7 @@ export class Controls extends Component {
 	}
 
 	layout(parent: HTMLElement, draft: Draft, styles: string[]) {
+		presetPicker(this, parent, draft, this.change);
 		const row = parent.createDiv({ cls: "ac-layout" });
 		this.select(row, t("열 개수", "Columns"), ["0", "1", "2", "3", "4", "5", "6"], String(draft.columns),
 			v => draft.columns = Number(v), v => v === "0" ? t("자동", "Auto") : v);

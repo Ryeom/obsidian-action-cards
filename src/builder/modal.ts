@@ -144,7 +144,7 @@ export class CardBuilder extends Modal {
 			return;
 		}
 		const wrap = this.stage.createDiv({ cls: "ac-canvas" });
-		if ((this.draft.columns || this.draft.cards.length) === 1) {
+		if (this.draft.preset !== "list" && (this.draft.columns || this.draft.cards.length) === 1) {
 			wrap.style.setProperty("--ac-preview-ratio", this.draft.ratio.replace(":", " / "));
 			wrap.addClass("ac-single");
 		}

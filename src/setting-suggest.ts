@@ -13,6 +13,7 @@ interface SettingKeyword {
 
 export default class SettingSuggest extends EditorSuggest<SettingKeyword> {
     private allSettings: SettingKeyword[] = [
+        { label: "preset", value: "preset: ", desc: "카드 디자인 (classic / minimal / launcher / list / cover / pop)", icon: "layout-grid" },
         { label: "direction", value: "direction: ", desc: "카드 배치 방향 (vertical / horizontal)", icon: "arrow-up-right" },
         { label: "ratio", value: "ratio: ", desc: "카드 전체 가로세로 비율 (예: 1:1, 16:9)", icon: "maximize" },
         { label: "img-ratio", value: "img-ratio: ", desc: "이미지가 차지하는 비율 (%)", icon: "image" },

@@ -1,3 +1,5 @@
+import { parsePreset } from "./presets";
+
 export interface CardData {
 	title?: string;
 	desc?: string;
@@ -38,6 +40,7 @@ export function parseCardBlock(source: string) {
 	const columns = Number(settings.columns);
 	return {
 		cards: cards.filter(card => Object.keys(card).length),
+		preset: parsePreset(settings.preset),
 		autoColumns: settings.columns === "auto",
 		columns: Number.isInteger(columns) && columns > 0 ? columns : undefined,
 		ratio: ratio && Number(ratio[1]) > 0 && Number(ratio[2]) > 0 ? `${ratio[1]} / ${ratio[2]}` : undefined,

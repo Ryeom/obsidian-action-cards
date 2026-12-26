@@ -9,6 +9,36 @@ const jiti = createJiti(import.meta.url, {
 const { newDraft, newCard, serialize, readDraft, validate, markdown } = await jiti.import("../src/builder/model.ts");
 const { parseCardBlock } = await jiti.import("../src/syntax.ts");
 const { prepareEdit } = await jiti.import("../src/builder/editor.ts");
+const { presets, columnCount, fixedLayout } = await jiti.import("../src/presets.ts");
+
+test("presets round-trip without changing actions, colors or manual layout choices", () => {
+	const draft = { ...newDraft("Today"), horizontal: true, imageRatio: 35, columns: 2, style: "project" };
+	const original = serialize(draft);
+	assert.doesNotMatch(original, /^preset:/m);
+	for (const preset of presets) {
+		const source = serialize({ ...draft, preset });
+		assert.equal(parseCardBlock(source).preset, preset);
+		const reopened = readDraft(source);
+		assert.deepEqual(reopened, { ...draft, preset });
+		assert.equal(serialize({ ...reopened, preset: "classic" }), original);
+	}
+});
+
+test("unknown presets fall back to classic without silently rewriting the block", () => {
+	const source = serialize({ ...newDraft("Today"), preset: "cover" }).replace("preset: cover", "preset: future");
+	assert.equal(parseCardBlock(source).preset, "classic");
+	assert.equal(readDraft(source), undefined);
+});
+
+test("list defaults to one column and respects an explicit column count", () => {
+	assert.deepEqual(presets.filter(fixedLayout), ["launcher", "list", "cover"]);
+	for (const preset of presets) {
+		assert.equal(columnCount(preset, 6), preset === "list" ? 1 : 6);
+		assert.equal(columnCount(preset, 6, undefined, true), preset === "list" ? 1 : 3);
+		assert.equal(columnCount(preset, 6, 2, true), 2);
+		assert.equal(columnCount(preset, 0), 1);
+	}
+});
 
 test("auto columns and visual settings survive reopening a grid", () => {
 	const draft = newDraft("오늘 할 일");

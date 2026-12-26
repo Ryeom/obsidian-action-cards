@@ -4,17 +4,34 @@
 
 Build clickable cards in a note with a live preview. Choose an icon or a vault image, set an action, then insert the grid as editable Markdown. Open the command palette and run **Action Cards → Create or edit cards**. To edit a grid, place the cursor inside the generated block and run the same command.
 
-![Action Cards builder showing a search card and a note shortcut](./docs/card-builder.png)
+![Action Cards builder with the Cover preset selected](./docs/card-builder.png)
 
 ## 카드 생성기
 
 1. 노트 편집 중 **명령 팔레트 → Action Cards → 카드 만들기 또는 편집**을 실행하세요. 편집 영역을 우클릭해도 같은 명령이 표시됩니다.
 2. 제목과 설명을 입력하고 **클릭 동작**을 선택하세요. 첫 카드는 `#todo` 검색으로 시작합니다. 노트, 명령어, 템플릿은 돋보기를 눌러 검색할 수 있습니다.
 3. 아이콘, 보관함 이미지, 텍스트 중 하나를 선택하고 색상을 지정하세요. **카드 추가**로 다음 카드를 만들거나 **복제**로 현재 카드를 복사하세요.
-4. 미리보기에서 편집할 카드를 선택하세요. 화살표로 순서를 바꾸고, 열 개수와 카드 비율, 배치, 이미지 비율을 조절할 수 있습니다. 자동 배치는 한 줄에 최대 세 장, 화면 폭이 600px 이하이면 최대 두 장입니다.
+4. 미리보기 아래에서 디자인을 고르세요. 미리보기에서 카드를 선택하고 화살표로 순서를 바꿀 수 있습니다. 자동 배치는 한 줄에 최대 세 장, 화면 폭이 600px 이하이면 최대 두 장입니다. 리스트는 자동으로 한 열에 표시됩니다.
 5. **Markdown**에서 생성된 코드를 확인하고 **카드 삽입**을 선택하세요. 한 줄 안의 텍스트를 선택한 상태로 시작했다면 그 텍스트가 제목으로 채워지고 삽입할 때 카드 블록으로 교체됩니다.
 
 생성한 블록을 수정하려면 **소스 모드**에서 블록 안에 커서를 놓고 같은 명령을 실행하세요. 주석이나 별도 설정이 있는 수동 블록은 원문을 보존하기 위해 생성기에서 열리지 않을 수 있습니다. JavaScript, 동적 표현식, 외부 이미지 URL은 Markdown에서 직접 작성하세요. 생성기의 미리보기에서는 카드 동작과 스크립트를 실행하지 않습니다.
+
+## 디자인 프리셋
+
+Choose a preset below the preview to restyle the entire grid. You can also add `preset: cover` under `[setting]`. Existing grids keep their original layout.
+
+![같은 카드 세 장에 적용한 기본, 미니멀, 런처, 커버, 팝, 리스트 디자인](./docs/presets.png)
+
+| 디자인 | 추천 용도 | 특징 |
+| --- | --- | --- |
+| 기본 `classic` | 기존 대시보드 | 이미지와 설명의 비율, 배치 방향을 직접 조절 |
+| 미니멀 `minimal` | 문서 안의 바로가기 | 작은 아이콘과 여백으로 제목 강조 |
+| 런처 `launcher` | 홈 노트 | 가운데 정렬한 앱 모양 아이콘과 짧은 이름 |
+| 리스트 `list` | 일일 노트와 업무 목록 | 높이가 같은 가로 행에 한 줄 설명 표시 |
+| 커버 `cover` | 여행 기록과 프로젝트 모음 | 사진 위에 제목 표시. 사진이 없으면 카드 색으로 산 풍경을 그림 |
+| 팝 `pop` | 자주 쓰는 동작 | 굵은 테두리와 도트 무늬, 선명한 그림자 |
+
+프리셋은 블록 전체에 적용됩니다. 전환해도 카드별 동작과 지정한 색은 저장됩니다. 미니멀, 런처, 리스트는 아이콘에 지정 색을 사용하고 커버는 사진 위에 흰 글씨를 사용합니다. 런처, 리스트, 커버는 배치와 이미지 비율이 고정되며 리스트는 높이도 고정됩니다. 기본으로 돌아가면 이전 배치 설정이 다시 적용됩니다.
 
 ## 설치 및 업데이트
 
@@ -67,7 +84,8 @@ action: command | graph:open
 ```
 
 
-* [setting]: `Ratio` 값을 통해 카드의 비율을 조절하며, 카드는 넣은 개수만큼 한 줄로 자동 정렬됩니다.
+* `[setting]`에 `preset: launcher`처럼 디자인을 지정하세요. 생략하면 기본 디자인으로 표시합니다.
+* `ratio`로 카드의 가로세로 비율을 조절합니다. `columns`를 생략하면 리스트 외의 디자인은 모두 한 줄로 정렬됩니다. 자동 줄바꿈은 `columns: auto`로 설정하세요.
 * `img-ratio`는 이미지 또는 아이콘의 비율(0~100)을 지정합니다. 기존 `img_ratio|70`, `Ratio | 16:9` 표기도 지원합니다.
 * `columns: 3`으로 열 수를 지정할 수 있습니다. 화면 폭이 600px 이하이면 최대 두 열로 표시합니다.
 * `picture: attachments/photo.png | only`는 카드 전체에 사진만 표시합니다. 이미지를 찾지 못하면 제목과 설명을 표시합니다.

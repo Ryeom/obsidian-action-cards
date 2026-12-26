@@ -1,3 +1,4 @@
+import { columnCount, fixedLayout } from "./presets";
 import { MarkdownRenderChild, setIcon } from "obsidian";
 import { resolveDynamicText } from "./scripts";
 import { applyStyle } from "./card-style";
@@ -48,11 +49,12 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 		this.removeStyle?.();
 		this.containerEl.empty();
 		const container = this.containerEl.createDiv({ cls: "card-buttons-container" });
-		const { cards, ratio, columns, autoColumns, titleSize, descSize, horizontal, styles } = this.block;
+		const { cards, ratio, columns, autoColumns, titleSize, descSize, horizontal, styles, preset } = this.block;
+		if (preset !== "classic") container.dataset.preset = preset;
 		if (ratio) container.style.setProperty("--card-ratio", ratio);
 		if (titleSize) container.style.setProperty("--title-size", titleSize);
 		if (descSize) container.style.setProperty("--desc-size", descSize);
-		if (horizontal) container.dataset.direction = "horizontal";
+		if (horizontal && !fixedLayout(preset)) container.dataset.direction = "horizontal";
 
 		const css = styles.map(id => this.plugin.settings.customStyles[id]).filter(Boolean).join("\n");
 		if (css) this.removeStyle = applyStyle(container, css);
@@ -61,8 +63,8 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 			if (card.if && ["", "false", "null", "undefined"].includes(this.resolve(card.if))) continue;
 			this.renderCard(container, card);
 		}
-		const visible = Math.max(1, container.childElementCount);
-		container.style.setProperty("--card-columns", String(columns ?? (autoColumns ? Math.min(3, visible) : visible)));
+		const count = columnCount(preset, container.childElementCount, columns, autoColumns);
+		container.style.setProperty("--card-columns", String(count));
 	}
 
 	private renderCard(container: HTMLElement, data: CardData) {
@@ -72,7 +74,7 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 		const color = this.resolve(data.textColor);
 		const background = palette[bg] ?? bg;
 		if (background) {
-			el.style.backgroundColor = background;
+			if (this.block.preset === "classic") el.style.backgroundColor = background;
 			el.style.setProperty("--card-icon-background", background);
 		}
 		if (color) el.style.setProperty("--card-text-color", palette[color] ?? color);
@@ -110,13 +112,17 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 
 		if (!only || !src) {
 			const box = info();
-			if (visual) {
+			if (visual && !fixedLayout(this.block.preset)) {
 				visual.style.flex = `${ratio} 0 0`;
 				box.style.flex = `${100 - ratio} 0 0`;
 			}
 		}
 
 		const action = data.action;
+		if (action && (this.block.preset === "minimal" || this.block.preset === "list") && !(only && src)) {
+			const mark = el.createSpan({ cls: "ac-action-mark", attr: { "aria-hidden": "true" } });
+			setIcon(mark, this.block.preset === "minimal" ? "arrow-up-right" : "chevron-right");
+		}
 		if (action && !this.preview) {
 			el.addClass("is-clickable");
 			el.setAttribute("role", "button");

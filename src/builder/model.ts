@@ -1,3 +1,4 @@
+import type { Preset } from "../presets";
 import { parseCardBlock, parsePicture, splitFields } from "../syntax";
 
 export const actions = ["open", "command", "url", "search", "create", "copy", "toggle", "none"] as const;
@@ -24,6 +25,7 @@ export interface DraftCard {
 }
 
 export interface Draft {
+	preset: Preset;
 	cards: DraftCard[];
 	columns: number;
 	ratio: string;
@@ -41,6 +43,7 @@ export function newCard(): DraftCard {
 
 export function newDraft(title = ""): Draft {
 	return {
+		preset: "classic",
 		cards: [{ ...newCard(), title, icon: "list-checks", action: "search", value: "#todo",
 			color: colors[1][0], textColor: colors[1][1] }],
 		columns: 0, ratio: "4:3", horizontal: false, imageRatio: 60, style: ""
@@ -50,6 +53,7 @@ export function newDraft(title = ""): Draft {
 export function serialize(draft: Draft) {
 	const columns = draft.columns || "auto";
 	const lines = ["[setting]", `columns: ${columns}`, `ratio: ${draft.ratio}`, `img-ratio: ${draft.imageRatio}`];
+	if (draft.preset !== "classic") lines.push(`preset: ${draft.preset}`);
 	if (draft.horizontal) lines.push("direction: horizontal");
 	if (draft.style) lines.push(`style: ${draft.style}`);
 	for (const card of draft.cards) {
@@ -89,7 +93,7 @@ export function readDraft(source: string): Draft | undefined {
 	const ratio = block.ratio?.replace(" / ", ":");
 	if (!cards.length || !ratio || !ratios.includes(ratio) || (block.columns ?? 0) > 6) return;
 	const draft = {
-		cards, columns: block.columns ?? 0, ratio, imageRatio: block.imageRatio,
+		preset: block.preset, cards, columns: block.columns ?? 0, ratio, imageRatio: block.imageRatio,
 		horizontal: block.horizontal, style: block.styles.join(" ")
 	};
 	if (cards.some(card => card.action !== "url" && card.action !== "toggle" && card.action !== "create" && card.extra)) return;
