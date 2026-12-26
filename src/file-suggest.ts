@@ -39,8 +39,8 @@ export default class FileSuggest extends EditorSuggest<TFile> {
 
     renderSuggestion(file: TFile, el: HTMLElement): void {
         const isImage = !['md'].includes(file.extension.toLowerCase());
-        el.createEl("div", { text: file.basename + (isImage ? `.${file.extension}` : ""), cls: "file-suggestion-title" });
-        el.createEl("small", { text: file.path, attr: { style: "display: block; font-size: 0.8em; opacity: 0.6;" } });
+        el.createDiv({ text: file.basename + (isImage ? `.${file.extension}` : ""), cls: "file-suggestion-title" });
+        el.createEl("small", { text: file.path, cls: "wb-suggestion-desc" });
     }
 
     selectSuggestion(file: TFile, evt: MouseEvent | KeyboardEvent): void {

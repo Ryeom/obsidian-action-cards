@@ -22,6 +22,15 @@ export default tseslint.config(
 		},
 	},
 	...obsidianmd.configs.recommended,
+	// Intentional execution of local scripts is confined to the opt-in runner.
+	// Keep both diagnostics visible there and enforce errors everywhere else.
+	{
+		files: ["src/scripts.ts"],
+		rules: {
+			"@typescript-eslint/no-implied-eval": "warn",
+			"obsidianmd/rule-custom-message": "warn",
+		},
+	},
 	globalIgnores([
 		"node_modules",
 		"dist",

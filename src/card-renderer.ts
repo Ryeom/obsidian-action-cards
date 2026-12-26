@@ -1,173 +1,135 @@
-import { MarkdownRenderChild, setIcon } from 'obsidian';
-import { resolveDynamicText, scopeCSS } from './utils';
-import type WithButtonsPlugin from './main';
-
-export interface CardData {
-	title?: string;
-	desc?: string;
-	picture?: string;
-	icon?: string;
-	action?: string;
-	color?: string;
-	textColor?: string;
-	if?: string;
-}
+import { MarkdownRenderChild, setIcon } from "obsidian";
+import { resolveDynamicText } from "./scripts";
+import { applyStyle } from "./card-style";
+import { handleAction } from "./actions";
+import { CardData, parseCardBlock, parsePicture } from "./syntax";
+import type WithButtonsPlugin from "./main";
 
 export class CardBlockRenderer extends MarkdownRenderChild {
-	private activeStyleIds: string[] = [];
-	readonly hasDynamicText: boolean;
+	private removeStyle?: () => void;
+	private readonly actions = new WeakMap<HTMLElement, string>();
+	private readonly block = parseCardBlock(this.source);
+	readonly hasDynamicText = this.source.includes("${");
 
-	constructor(containerEl: HTMLElement, private source: string, private plugin: WithButtonsPlugin) {
-		super(containerEl);
-		this.hasDynamicText = source.includes("${");
+	constructor(el: HTMLElement, private source: string, private plugin: WithButtonsPlugin, private path: string, private preview = false) {
+		super(el);
 	}
 
 	onload() {
-		this.plugin.registerCardRenderer(this);
+		if (this.preview) { this.render(); return; }
+		this.plugin.renderers.add(this);
+		this.registerDomEvent(this.containerEl, "keydown", event => {
+			const target = event.target as HTMLElement | null;
+			if (!target || !this.actions.has(target) || event.repeat) return;
+			if (event.key === "Enter" || event.key === " ") {
+				event.preventDefault();
+				event.stopPropagation();
+				target.click();
+			}
+		});
+		this.registerDomEvent(this.containerEl, "click", event => {
+			const target = event.target as Element | null;
+			const card = target?.closest<HTMLElement>(".card-item");
+			const action = card && this.actions.get(card);
+			if (action) void handleAction(this.plugin, this.resolve(action), this.path);
+		});
 		this.render();
 	}
 
 	onunload() {
-		this.plugin.unregisterCardRenderer(this);
-		this.releaseStyles();
+		this.plugin.renderers.delete(this);
+		this.removeStyle?.();
+		this.containerEl.empty();
 	}
 
-	private releaseStyles() {
-		this.activeStyleIds.forEach(id => this.plugin.releaseStyleTag(id));
-		this.activeStyleIds = [];
-	}
+	private resolve(value = "") { return this.preview ? value : resolveDynamicText(this.plugin, value, this.path); }
 
 	render() {
+		this.removeStyle?.();
 		this.containerEl.empty();
-		this.releaseStyles();
-		const el = this.containerEl;
-		const parts = this.source.split("[card]");
-		const firstPart = parts[0] || "";
-		const settingSource = firstPart.includes("[setting]") ? firstPart.replace("[setting]", "").trim() : "";
-		const cardSections = parts.slice(1).map(s => s.trim()).filter(s => s !== "");
-
-		let localRatio = "";
-		let titleSize = "";
-		let descSize = "";
-		let styleId = "";
-		let imgRatioStr = "";
-		let direction = "";
-		let columns = "";
-
-		if (settingSource) {
-			settingSource.split("\n").forEach(line => {
-				const separator = line.includes("|") ? "|" : ":";
-				if (!line.includes(separator)) return;
-				const segments = line.split(separator).map(s => s.trim());
-				if (segments.length >= 2) {
-					const key = segments[0]?.toLowerCase();
-					const value = segments[1] || "";
-					if (key === "ratio") localRatio = value.replace(/\s/g, "").replace(":", " / ");
-					if (key === "title-size") titleSize = value.endsWith("px") ? value : `${value}px`;
-					if (key === "desc-size") descSize = value.endsWith("px") ? value : `${value}px`;
-					if (key === "style") styleId = value;
-					if (key === "img-ratio") imgRatioStr = value.replace("%", "");
-					if (key === "direction") direction = value.toLowerCase();
-					if (key === "columns") columns = value;
-				}
-			});
-		}
-
-		const container = el.createEl("div", { cls: "card-buttons-container" });
-
-		// CSS 변수 주입 (사용자 설정값이 있을 때만 기본값 오버라이드)
-		const colCount = columns ? parseInt(columns) || cardSections.length : cardSections.length;
-		container.style.setProperty("--card-columns", String(colCount || 1));
-		if (localRatio) container.style.setProperty("--card-ratio", localRatio);
+		const container = this.containerEl.createDiv({ cls: "card-buttons-container" });
+		const { cards, ratio, columns, autoColumns, titleSize, descSize, horizontal, styles } = this.block;
+		if (ratio) container.style.setProperty("--card-ratio", ratio);
 		if (titleSize) container.style.setProperty("--title-size", titleSize);
 		if (descSize) container.style.setProperty("--desc-size", descSize);
+		if (horizontal) container.dataset.direction = "horizontal";
 
-		const rawRatio = imgRatioStr ? parseInt(imgRatioStr) : 60;
-		const imgRatio = isNaN(rawRatio) ? 60 : Math.min(Math.max(rawRatio, 0), 100);
+		const css = styles.map(id => this.plugin.settings.customStyles[id]).filter(Boolean).join("\n");
+		if (css) this.removeStyle = applyStyle(container, css);
 
-		// data-direction 속성으로 레이아웃 분기
-		if (direction === "horizontal") {
-			container.setAttribute("data-direction", "horizontal");
+		for (const card of cards) {
+			if (card.if && ["", "false", "null", "undefined"].includes(this.resolve(card.if))) continue;
+			this.renderCard(container, card);
+		}
+		const visible = Math.max(1, container.childElementCount);
+		container.style.setProperty("--card-columns", String(columns ?? (autoColumns ? Math.min(3, visible) : visible)));
+	}
+
+	private renderCard(container: HTMLElement, data: CardData) {
+		const el = container.createDiv({ cls: "card-item" });
+		const palette = this.plugin.settings.palettes;
+		const bg = this.resolve(data.color);
+		const color = this.resolve(data.textColor);
+		const background = palette[bg] ?? bg;
+		if (background) {
+			el.style.backgroundColor = background;
+			el.style.setProperty("--card-icon-background", background);
+		}
+		if (color) el.style.setProperty("--card-text-color", palette[color] ?? color);
+		else if (/^(red|#f00|#ff0000)$/i.test(background)) el.addClass("wb-red");
+
+		const { path, only } = parsePicture(data.picture ?? "");
+		const title = this.resolve(data.title);
+		const desc = this.resolve(data.desc);
+		const ratio = this.block.imageRatio;
+		const info = () => {
+			const box = el.createDiv({ cls: "card-info" });
+			if (title) box.createDiv({ text: title, cls: "card-title" });
+			if (desc) box.createEl("p", { text: desc, cls: "card-desc" });
+			return box;
+		};
+		let visual: HTMLElement | undefined;
+		const src = path && this.resolveImagePath(path);
+		if (src) {
+			const box = el.createDiv({ cls: only ? "card-img-container is-only-image" : "card-img-container" });
+			const img = box.createEl("img", { attr: { alt: title }, cls: "card-img" });
+			img.onerror = () => {
+				box.remove();
+				const text = el.querySelector<HTMLElement>(".card-info") ?? info();
+				text.style.removeProperty("flex");
+			};
+			img.src = src;
+			box.createDiv({ cls: "card-img-overlay" });
+			visual = box;
+		} else if (data.icon) {
+			const icon = el.createDiv({ cls: "card-icon-container" });
+			setIcon(icon, data.icon);
+			if (icon.childElementCount) visual = icon;
+			else icon.remove();
 		}
 
-		// 커스텀 스타일 주입
-		if (styleId) {
-			const ids = styleId.split(/\s+/);
-			ids.forEach(id => {
-				const fullCSS = this.plugin.settings.customStyles[id];
-				if (fullCSS) {
-					const scopeAttr = `data-style-${id}`;
-					container.setAttribute(scopeAttr, "");
-					const styleTag = this.plugin.acquireStyleTag(id);
-					this.activeStyleIds.push(id);
-					styleTag.textContent = scopeCSS(fullCSS, `div[${scopeAttr}]`);
-				}
-			});
+		if (!only || !src) {
+			const box = info();
+			if (visual) {
+				visual.style.flex = `${ratio} 0 0`;
+				box.style.flex = `${100 - ratio} 0 0`;
+			}
 		}
 
-		cardSections.forEach((section) => {
-			const data = this.plugin.parseSection(section);
+		const action = data.action;
+		if (action && !this.preview) {
+			el.addClass("is-clickable");
+			el.setAttribute("role", "button");
+			el.tabIndex = 0;
+			if (title) el.setAttribute("aria-label", title);
+			this.actions.set(el, action);
+		}
+	}
 
-			if (data.title) data.title = resolveDynamicText(this.plugin.app, data.title);
-			if (data.desc) data.desc = resolveDynamicText(this.plugin.app, data.desc);
-			if (data.action) data.action = resolveDynamicText(this.plugin.app, data.action);
-
-			const rawIf = data.if ? resolveDynamicText(this.plugin.app, data.if) : "true";
-			if (rawIf === "false" || rawIf === "null" || rawIf === "undefined") return;
-
-			let rawColor = data.color ? resolveDynamicText(this.plugin.app, data.color) : "";
-			const paletteColor = this.plugin.settings.palettes[rawColor];
-			if (paletteColor) rawColor = paletteColor;
-
-			let rawTextColor = data.textColor ? resolveDynamicText(this.plugin.app, data.textColor) : "";
-			const paletteTextColor = this.plugin.settings.palettes[rawTextColor];
-			if (paletteTextColor) rawTextColor = paletteTextColor;
-
-			const cardEl = container.createEl("div", { cls: "card-item" });
-
-			// 동적 색상만 인라인으로 유지
-			if (rawColor) cardEl.style.backgroundColor = rawColor;
-			if (rawTextColor) {
-				cardEl.style.color = rawTextColor;
-			} else if (rawColor) {
-				if (rawColor === "red" || rawColor.startsWith("#ff0000") || rawColor === "#f00") cardEl.style.color = "white";
-			}
-
-			const rawPic = data.picture || "";
-			const isOnlyImage = rawPic.includes("|only");
-			const picPath = isOnlyImage ? rawPic.split("|only")[0]?.trim() : rawPic.trim();
-			const iconId = data.icon?.trim() || "";
-			let visualRendered = false;
-
-			if (picPath) {
-				const res = this.plugin.resolveImagePath(picPath);
-				if (res) {
-					const imgDiv = cardEl.createEl("div", { cls: isOnlyImage ? "card-img-container is-only-image" : "card-img-container" });
-					// aspect-ratio 안에서 %가 안 먹히므로 flex-grow 비율로 분배
-					if (!isOnlyImage) imgDiv.style.flex = `${imgRatio} 0 0`;
-					imgDiv.createEl("img", { attr: { src: res }, cls: "card-img" });
-					imgDiv.createEl("div", { cls: "card-img-overlay" });
-					visualRendered = true;
-				}
-			} else if (iconId && !isOnlyImage) {
-				const iconDiv = cardEl.createEl("div", { cls: "card-icon-container" });
-				iconDiv.style.flex = `${imgRatio} 0 0`;
-				setIcon(iconDiv, iconId);
-				// 실제로 아이콘이 렌더링되었는지 확인 (invalid icon ID 방어)
-				if (iconDiv.children.length > 0) visualRendered = true;
-			}
-
-			if (!isOnlyImage) {
-				const infoEl = cardEl.createEl("div", { cls: "card-info" });
-				if (visualRendered) infoEl.style.flex = `${100 - imgRatio} 0 0`;
-				if (data.title) infoEl.createEl("div", { text: data.title, cls: "card-title" });
-				if (data.desc) infoEl.createEl("p", { text: data.desc, cls: "card-desc" });
-			}
-
-			if (data.action) {
-				cardEl.addClass("is-clickable");
-				cardEl.onClickEvent(() => this.plugin.handleAction(data.action!));
-			}
-		});
+	private resolveImagePath(path: string) {
+		if (/^https?:\/\//i.test(path)) return this.preview ? "" : path;
+		const { metadataCache, vault } = this.plugin.app;
+		const file = metadataCache.getFirstLinkpathDest(path, this.path);
+		return file ? vault.getResourcePath(file) : "";
 	}
 }

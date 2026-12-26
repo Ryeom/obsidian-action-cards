@@ -1,11 +1,10 @@
 {
 	"id": "with-buttons",
-	"name": "With Buttons",
-	"version": "1.0.0",
-	"minAppVersion": "0.15.0",
-	"description": "This plug-in changes the code area to a button.",
+	"name": "Action Cards",
+	"version": "1.2.0",
+	"minAppVersion": "1.5.7",
+	"description": "Build grids of image cards and inline buttons that open notes, run commands, search your vault, and create notes from templates.",
 	"author": "Ryeom",
 	"authorUrl": "https://github.com/Ryeom",
-	"fundingUrl": "https://obsidian.md/pricing",
 	"isDesktopOnly": false
 }

@@ -1,7 +1,38 @@
+# Action Cards
 
-# with buttons
+카드와 인라인 버튼을 만들고, 클릭 한 번으로 노트를 열거나 검색하고 속성을 바꿀 수 있습니다.
 
-이 플러그인은 옵시디언(Obsidian) 내에서 강력한 카드형 대시보드와 본문 어디서든 동작하는 인라인 액션 버튼을 생성하기 위해 설계되었습니다.
+Build clickable cards in a note with a live preview. Choose an icon or a vault image, set an action, then insert the grid as editable Markdown. Open the command palette and run **Action Cards → Create or edit cards**. To edit a grid, place the cursor inside the generated block and run the same command.
+
+![Action Cards builder showing a search card and a note shortcut](./docs/card-builder.png)
+
+## 카드 생성기
+
+1. 노트 편집 중 **명령 팔레트 → Action Cards → 카드 만들기 또는 편집**을 실행하세요. 편집 영역을 우클릭해도 같은 명령이 표시됩니다.
+2. 제목과 설명을 입력하고 **클릭 동작**을 선택하세요. 첫 카드는 `#todo` 검색으로 시작합니다. 노트, 명령어, 템플릿은 돋보기를 눌러 검색할 수 있습니다.
+3. 아이콘, 보관함 이미지, 텍스트 중 하나를 선택하고 색상을 지정하세요. **카드 추가**로 다음 카드를 만들거나 **복제**로 현재 카드를 복사하세요.
+4. 미리보기에서 편집할 카드를 선택하세요. 화살표로 순서를 바꾸고, 열 개수와 카드 비율, 배치, 이미지 비율을 조절할 수 있습니다. 자동 배치는 한 줄에 최대 세 장, 화면 폭이 600px 이하이면 최대 두 장입니다.
+5. **Markdown**에서 생성된 코드를 확인하고 **카드 삽입**을 선택하세요. 한 줄 안의 텍스트를 선택한 상태로 시작했다면 그 텍스트가 제목으로 채워지고 삽입할 때 카드 블록으로 교체됩니다.
+
+생성한 블록을 수정하려면 **소스 모드**에서 블록 안에 커서를 놓고 같은 명령을 실행하세요. 주석이나 별도 설정이 있는 수동 블록은 원문을 보존하기 위해 생성기에서 열리지 않을 수 있습니다. JavaScript, 동적 표현식, 외부 이미지 URL은 Markdown에서 직접 작성하세요. 생성기의 미리보기에서는 카드 동작과 스크립트를 실행하지 않습니다.
+
+## 설치 및 업데이트
+
+1.2.0부터 기존 **With Buttons**의 표시 이름이 **Action Cards**로 바뀌었습니다. 설치 폴더 이름과 플러그인 ID는 `with-buttons`입니다. 기존 노트의 `card-buttons` 블록과 인라인 문법은 그대로 사용할 수 있습니다.
+
+Obsidian 1.5.7 이상이 필요합니다. `main.js`, `manifest.json`, `styles.css`를 보관함의 `.obsidian/plugins/with-buttons/`에 넣고 **설정 → 커뮤니티 플러그인 → Action Cards**를 켜세요. 업데이트할 때는 기존 `data.json`을 유지한 채 세 파일만 교체하고 플러그인을 껐다가 다시 켜세요.
+
+**1.1.0부터 JavaScript 실행은 기본적으로 꺼져 있습니다.** 기존 `js` 버튼이나 `${...}` 표현식을 사용한다면 신뢰하는 보관함에서만 **설정 → Action Cards → JavaScript 실행 허용**을 켜세요. `js`는 버튼을 누를 때, `${...}`는 노트를 열거나 화면을 갱신할 때 실행됩니다. 이 코드는 플러그인 권한으로 파일을 읽고 수정하거나 네트워크에 접근할 수 있습니다. 동적 문구에는 Dataview 플러그인도 필요합니다.
+
+일반 버튼은 별도 서비스 없이 동작합니다. `picture`에 외부 이미지 URL을 쓰면 노트를 표시할 때 해당 서버에 이미지 요청이 전송됩니다. 오프라인에서 쓰려면 보관함 안의 이미지 경로를 지정하세요.
+
+## 빠른 확인
+
+아래 한 줄을 백틱까지 복사하세요. 라이브 프리뷰에서 커서를 밖으로 옮기거나 읽기 모드로 전환하면 버튼이 보입니다. 소스 모드에서는 원문을 편집할 수 있습니다.
+
+```markdown
+`[!copy|복사하기|안녕하세요!]` `[!toggle|완료 전환|done!]`
+```
 
 ## 주요 특징 (Key Features)
 
@@ -23,22 +54,23 @@
 
 ```card-buttons
 [setting]
-Ratio | 16:9   // 카드의 가로세로 비율 설정
-img_ratio|70 // 이미지와 글자 비율 설정
-style|theme_1 // 버튼 그룹 커스텀 스타일 설정
-title-size|10 // title size
-desc-size|8 // description size
+ratio: 16:9
+img-ratio: 60
+title-size: 14
+desc-size: 11
 
 [card]
 title: 그래프 뷰 열기
 desc: 옵시디언의 전체 연결망을 확인합니다.
-picture: attachments/graph_banner.png | only  // |only 사용 시 사진만 꽉 차게 표시
+icon: network
 action: command | graph:open
 ```
 
 
 * [setting]: `Ratio` 값을 통해 카드의 비율을 조절하며, 카드는 넣은 개수만큼 한 줄로 자동 정렬됩니다.
-* [setting]: `img_ratio` 값을 통해 카드 내 이미지의 비율을 조절합니다.
+* `img-ratio`는 이미지 또는 아이콘의 비율(0~100)을 지정합니다. 기존 `img_ratio|70`, `Ratio | 16:9` 표기도 지원합니다.
+* `columns: 3`으로 열 수를 지정할 수 있습니다. 화면 폭이 600px 이하이면 최대 두 열로 표시합니다.
+* `picture: attachments/photo.png | only`는 카드 전체에 사진만 표시합니다. 이미지를 찾지 못하면 제목과 설명을 표시합니다.
 * [setting]: `style` 값을 통해 설정 화면에서 커스텀한 CSS를 해당 버튼 그룹에 반영합니다.
 * [setting]: `title-size`, `desc-size` 값을 통해 카드 정보의 타이틀과 설명 란의 폰트 사이즈를 조절합니다.
 * [card]: 개별 카드를 정의하며 `title`, `desc`, `picture`, `action` 필드를 가집니다.
@@ -92,12 +124,16 @@ action: command | graph:open
 
 
 6. **create (새 파일 생성)**
-* **설명**: 지정된 템플릿 파일을 사용하여 새로운 노트를 생성합니다.
+* **설명**: 지정된 템플릿 파일을 사용하여 새로운 노트를 생성합니다. `create | templates/daily.md | work, daily`는 새 노트의 태그 목록을 교체합니다. 마지막 칸에 JSON 객체를 넣으면 지정한 속성만 덮어씁니다. 이때 새 노트의 YAML 주석과 서식은 유지되지 않을 수 있습니다.
 * **형식**: `create | 템플릿 파일 경로`
 * **예시**: `create | templates/daily-note.md`
 
 
-7. **js (자바스크립트 실행)**
+7. **toggle (속성 전환)**
+
+* `toggle | done`은 버튼이 들어 있는 노트의 `done` 속성을 변경합니다. `toggle | done | Projects/Task.md`처럼 대상 노트를 지정할 수도 있습니다.
+
+8. **js (자바스크립트 실행)**
 * **설명**: 인라인으로 작성된 커스텀 자바스크립트 코드를 즉시 실행합니다.
 * **형식**: `js | 실행할 코드`
 * **예시**: `js | new Notice("성공적으로 실행되었습니다!")`
@@ -142,7 +178,11 @@ action: command | graph:open
 * **예시**: `[!create | 일기 쓰기 | templates/daily.md!]`
 
 
-7. **js (스크립트 실행)**
+7. **toggle (속성 전환)**
+
+* `[!toggle | 완료 전환 | done!]`으로 현재 노트의 완료 여부를 바꿉니다.
+
+8. **js (스크립트 실행)**
 * **설명**: 커스텀 자바스크립트를 즉시 실행합니다.
 * **형식**: `[!js | 버튼이름 | 자바스크립트코드!]`
 * **예시**: `[!js | 안녕 | new Notice("주인님 반갑습니다!")!]`
@@ -197,8 +237,8 @@ https://lucide.dev/
 
 ## example code
 
-```markdown
-```card-buttons <-주의
+````markdown
+```card-buttons
 [setting]
 Ratio | 1:1
 style|example01
@@ -235,6 +275,7 @@ desc: hello를 검색하기
 picture: https://i.pinimg.com/originals/93/48/fc/9348fcb0fd2def52323cded926c5b7dd.gif
 action: search|'hello' 검색|hello
 ```
+````
 ![](./card-buttons-example.png)
 
 ```markdown
@@ -255,3 +296,16 @@ action: search|'hello' 검색|hello
 ```
 
 ![](./inline-code-example.png)
+
+## 개발 및 검증
+
+Node.js 22.13 이상과 npm을 사용합니다.
+
+```sh
+npm ci
+npm run lint
+npm test
+npm run build
+```
+
+개발 중에는 `npm run dev`로 변경 사항을 자동 빌드할 수 있습니다. JavaScript 실행을 담당하는 `src/scripts.ts`에서는 동적 코드 실행에 대한 ESLint 경고가 표시됩니다.

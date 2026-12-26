@@ -1,5 +1,6 @@
+import { renderKeyword } from "./suggestion";
 import {
-    App, TFile, setIcon,
+    App, TFile,
     Editor, EditorPosition, EditorSuggest, EditorSuggestContext, EditorSuggestTriggerInfo,
 } from 'obsidian';
 
@@ -44,47 +45,7 @@ export default class ActionSuggest extends EditorSuggest<ActionKeyword> {
     }
 
     renderSuggestion(item: ActionKeyword, el: HTMLElement): void {
-        el.addClass("action-suggestion-item");
-
-        el.setCssProps({
-            "display": "flex",
-            "align-items": "center",
-            "gap": "10px",
-            "padding": "6px 10px"
-        });
-
-        const iconContainer = el.createEl("div", { cls: "action-icon" });
-        iconContainer.setCssProps({
-            "display": "flex",
-            "color": "var(--text-accent)"
-        });
-        setIcon(iconContainer, item.icon);
-
-        const textContainer = el.createEl("div", { cls: "action-content" });
-        textContainer.setCssProps({
-            "display": "flex",
-            "flex-direction": "column"
-        });
-
-        const labelEl = textContainer.createEl("div", {
-            text: item.label,
-            cls: "action-label"
-        });
-        labelEl.setCssProps({
-            "font-weight": "600",
-            "font-size": "0.95em",
-            "color": "var(--text-normal)"
-        });
-
-        const descEl = textContainer.createEl("div", {
-            text: item.desc,
-            cls: "action-desc"
-        });
-        descEl.setCssProps({
-            "font-size": "0.8em",
-            "color": "var(--text-muted)",
-            "line-height": "1.2"
-        });
+        renderKeyword(el, item);
     }
 
     selectSuggestion(item: ActionKeyword, evt: MouseEvent | KeyboardEvent): void {

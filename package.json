@@ -1,29 +1,32 @@
 {
 	"name": "with-buttons",
-	"version": "1.0.0",
-	"description": "This plug-in changes the code area to a button.",
+	"version": "1.2.0",
+	"description": "Build grids of image cards and inline buttons that open notes, run commands, search your vault, and create notes from templates.",
 	"main": "main.js",
 	"type": "module",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-		"version": "node version-bump.mjs && tsc -noEmit -skipLibCheck && node esbuild.config.mjs production"
+		"version": "node version-bump.mjs && tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"lint": "eslint src manifest.json",
+		"test": "node --test tests/*.test.mjs"
 	},
 	"keywords": [],
 	"license": "0-BSD",
 	"devDependencies": {
+		"@codemirror/language": "6.13.1",
+		"@codemirror/state": "6.7.6",
+		"@codemirror/view": "6.43.13",
 		"@eslint/js": "9.30.1",
 		"@types/node": "^16.11.6",
 		"esbuild": "0.25.5",
-		"eslint-plugin-obsidianmd": "0.1.9",
+		"eslint": "9.39.1",
+		"eslint-plugin-obsidianmd": "0.6.0",
 		"globals": "14.0.0",
 		"jiti": "2.6.1",
+		"obsidian": "1.16.0",
 		"tslib": "2.4.0",
 		"typescript": "^5.8.3",
-		"typescript-eslint": "8.35.1"
-	},
-	"dependencies": {
-		"@codemirror/view": "6.38.6",
-		"obsidian": "latest"
+		"typescript-eslint": "8.77.0"
 	}
 }

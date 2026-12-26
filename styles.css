@@ -6,7 +6,7 @@
     --desc-size: 11px;
 
     display: grid;
-    grid-template-columns: repeat(var(--card-columns), 1fr);
+    grid-template-columns: repeat(var(--card-columns), minmax(0, 1fr));
     gap: 10px;
     width: 100%;
     padding: 15px 5px;
@@ -17,7 +17,10 @@
 }
 
 /* 2. 개별 카드 아이템 기본 스타일 (default: vertical) */
+.card-item.wb-red { --card-text-color: white; }
+
 .card-item {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     aspect-ratio: var(--card-ratio);
@@ -99,7 +102,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--background-secondary);
+    background-color: var(--card-icon-background, var(--background-secondary));
     min-height: 0;
     overflow: hidden;
     width: 100%;
@@ -113,7 +116,7 @@
 .card-icon-container svg {
     width: 40%;
     height: 40%;
-    color: var(--text-muted);
+    color: var(--card-text-color, var(--text-muted));
 }
 
 /* 4. 정보 영역 (텍스트) */
@@ -129,15 +132,11 @@
     container-type: size;
 }
 
-@container (max-height: 36px) {
-    .card-desc { display: none; }
-}
-
 /* 제목 */
 .card-info .card-title {
     font-weight: 700;
     font-size: var(--title-size);
-    color: var(--text-normal);
+    color: var(--card-text-color, var(--text-normal));
     line-height: 1.2;
     margin-bottom: 2px;
     text-align: left;
@@ -150,13 +149,24 @@
 /* 설명 */
 .card-info .card-desc {
     font-size: var(--desc-size);
-    color: var(--text-muted);
+    color: var(--card-text-color, var(--text-muted));
     line-height: 1.2;
     margin: 0;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+}
+
+@container (max-height: 44px) {
+    .card-info .card-desc { -webkit-line-clamp: 1; }
+}
+@container (max-height: 31px) {
+    .card-info .card-desc { display: none; }
+}
+.card-buttons-container .card-item:focus-visible {
+    outline: 2px solid var(--interactive-accent);
+    outline-offset: 2px;
 }
 
 /****************************************** inline card *******************************************/
@@ -224,40 +234,154 @@
     max-width: 100%;
 }
 
-/* 모바일 최적화 (600px 이하) */
 @media screen and (max-width: 600px) {
     .card-buttons-container {
-        --card-columns: 2 !important;
-        gap: 8px !important;
+        grid-template-columns: repeat(min(2, var(--card-columns)), minmax(0, 1fr));
+        gap: 8px;
     }
 
-    .card-item {
-        aspect-ratio: 1 / 1 !important;
-        padding: 0 !important;
-        overflow: hidden !important;
-    }
+    .card-info { padding: 4px 6px; }
+}
 
-    .card-img-container {
-        height: 100% !important;
-        width: 100% !important;
-    }
+.wb-style-editor.modal { width: min(90vw, 1100px); max-width: 100%; }
+.wb-style-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.wb-preview {
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 8px;
+}
+.wb-preview .card-buttons-container { width: min(100%, 210px); }
+.wb-preview .card-img-container { display: grid; place-items: center; }
+.wb-style-controls { display: flex; flex-direction: column; gap: 12px; }
+.wb-style-controls textarea { width: 100%; min-height: 200px; flex: 1; font: 13px var(--font-monospace); }
+.wb-palette { display: flex; overflow-x: auto; padding: 4px; gap: 6px; }
+.wb-palette button { gap: 6px; }
+.wb-palette span { width: 16px; height: 16px; border-radius: 50%; }
+@media (max-width: 650px) {
+    .wb-style-grid { grid-template-columns: minmax(0, 1fr); }
+}
 
-    .card-item:not(:has(.card-img-container)) .card-info {
-        height: 100% !important;
-        width: 100% !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        background: var(--background-secondary) !important;
-    }
+.wb-suggestion { display: flex; align-items: center; gap: 10px; padding: 6px 10px; }
+.wb-suggestion-icon { display: flex; color: var(--text-accent); }
+.wb-suggestion-title { font-weight: 600; font-size: 0.95em; }
+.wb-suggestion-desc { display: block; color: var(--text-muted); font-size: 0.8em; line-height: 1.2; }
 
-    .card-item:not(:has(.card-img-container)) .card-title {
-        font-size: 14px !important;
-        white-space: normal !important;
-        text-align: center !important;
-    }
+/* Action Cards builder */
+.modal.ac-builder {
+    width: min(930px, 94vw);
+    max-width: 100%;
+    max-height: 92vh;
+    padding: 0;
+    --ac-rule: var(--background-modifier-border);
+    --ac-subtle: var(--background-secondary);
+}
+.ac-builder .modal-header { margin: 0; padding: 18px 24px; border-bottom: 1px solid var(--ac-rule); }
+.ac-builder .modal-title {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: var(--font-ui-large);
+    font-weight: var(--font-semibold);
+    text-align: left;
+}
+.ac-builder .modal-title span:first-child { display: flex; color: var(--text-accent); }
+.ac-builder .modal-title svg { width: 22px; height: 22px; }
+.ac-builder .modal-content { padding: 0; display: flex; flex-direction: column; min-height: 0; }
+.ac-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    overflow: auto;
+    font-size: var(--font-ui-small);
+}
+.ac-left, .ac-right, .ac-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ac-left, .ac-right { padding: 20px 24px 24px; }
+.ac-left { border-right: 1px solid var(--ac-rule); }
+.ac-row, .ac-icons, .ac-colors, .ac-segments { display: flex; align-items: center; gap: 8px; }
+.ac-builder button { gap: 6px; white-space: nowrap; font-size: var(--font-ui-small); }
+.ac-builder :is(input[type=text], select) { width: 100%; min-width: 0; height: 34px; font-size: var(--font-ui-small); }
+.ac-builder input[type=text] { flex: 1; }
+.ac-builder button svg { width: 16px; height: 16px; }
+.ac-builder button:focus-visible, .ac-stage .card-item:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+.ac-builder button:disabled { opacity: .38; }
+.ac-left > .ac-row:first-child { justify-content: space-between; }
+.ac-segments { background: var(--ac-subtle); border-radius: 7px; padding: 3px; gap: 2px; }
+.ac-builder :is(.ac-segments, .ac-header, .ac-icons) button {
+    border: 0;
+    box-shadow: none;
+    padding: 5px 9px;
+    color: var(--text-muted);
+    background: transparent;
+}
+.ac-builder .ac-segments button { flex: 1; }
+.ac-builder .ac-segments button[aria-pressed=true] {
+    background: var(--background-primary);
+    box-shadow: var(--input-shadow);
+    color: var(--text-normal);
+    font-weight: var(--font-medium);
+}
+.ac-builder :is(.ac-header, .ac-icons, .ac-segments) button:hover:not(:disabled) {
+    background: var(--background-modifier-hover);
+    color: var(--text-normal);
+}
+.ac-header { gap: 2px; min-height: 36px; }
+.ac-header > span { flex: 1; font-weight: var(--font-semibold); font-size: var(--font-ui-medium); }
+.ac-header button:nth-last-child(2) { margin-left: 8px; }
+.ac-stage {
+    display: grid;
+    background-color: var(--ac-subtle);
+    background-image: radial-gradient(var(--background-modifier-border-hover) .75px, transparent .9px);
+    background-size: 15px 15px;
+    border: 1px solid var(--ac-rule);
+    border-radius: 10px;
+    --ac-height: 300px;
+    height: var(--ac-height);
+    grid-template-columns: minmax(0, 1fr);
+    overflow: auto;
+    padding: 12px;
+}
+.ac-canvas { width: 100%; margin: auto; min-width: 0; }
+.ac-single { max-width: calc((var(--ac-height) - 48px) * var(--ac-preview-ratio) + 12px); }
+.ac-canvas .card-buttons-container { margin: 0; padding: 6px; }
+.ac-canvas .card-item { cursor: pointer; }
+.ac-canvas .card-item.ac-current { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+.ac-stage pre { padding: 14px; margin: 0; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--background-primary); }
+.ac-layout, .ac-action { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ac-action { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.ac-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ac-field > span, .ac-slider { font-weight: var(--font-medium); color: var(--text-muted); }
+.ac-slider input[type=range] { flex: 1; min-width: 0; }
+.ac-slider span:last-child { font-variant-numeric: tabular-nums; min-width: 4ch; text-align: right; }
+.ac-icons { gap: 4px; }
+.ac-icons button { min-width: 0; flex: 1; height: 34px; }
+.ac-builder .ac-icons button[aria-pressed=true] { color: var(--text-accent); background: var(--background-modifier-active-hover); }
+.ac-builder .ac-icons button svg { width: 19px; height: 19px; }
+.ac-image span { overflow: hidden; text-overflow: ellipsis; }
+.ac-colors { gap: 10px; min-height: 34px; flex-wrap: wrap; }
+.ac-builder .ac-colors button {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    padding: 0;
+    background: var(--ac-swatch);
+    box-shadow: inset 0 0 0 1px var(--ac-rule);
+    color: var(--text-muted);
+}
+.ac-builder .ac-colors button[aria-pressed=true] { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+.ac-custom-color { display: flex; gap: 3px; align-items: center; color: var(--text-muted); }
+.ac-custom-color:first-of-type { margin-left: auto; }
+.ac-custom-color svg { display: block; width: 14px; height: 14px; }
+.ac-custom-color input[type=color] { width: 24px; height: 24px; }
+.ac-footer { padding: 14px 24px; border-top: 1px solid var(--ac-rule); }
+.ac-footer [role=alert] { flex: 1; font-size: var(--font-ui-small); color: var(--text-error); }
 
-    .card-item:not(:has(.card-img-container)) .card-desc {
-        display: none !important;
-    }
+@media (max-width: 810px) {
+    .modal.ac-builder { width: min(96vw, 510px); }
+    .ac-body { display: block; }
+    .ac-left, .ac-right { padding: 14px 16px; gap: 12px; }
+    .ac-left { border-right: none; border-bottom: 1px solid var(--ac-rule); }
+    .ac-stage { --ac-height: 230px; }
+    .ac-footer { padding: 12px 16px; }
+    .ac-builder .ac-segments button { padding: 4px 6px; }
 }

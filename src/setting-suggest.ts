@@ -1,5 +1,6 @@
+import { renderKeyword } from "./suggestion";
 import {
-    App, TFile, setIcon,
+    App, TFile,
     Editor, EditorPosition, EditorSuggest, EditorSuggestContext, EditorSuggestTriggerInfo,
 } from 'obsidian';
 
@@ -27,7 +28,7 @@ export default class SettingSuggest extends EditorSuggest<SettingKeyword> {
         const line = editor.getLine(cursor.line);
 
         // 1. 이미 설정이 완료된 줄은 무시
-        if (line.includes(":")) return null;
+        if (/[:|]/.test(line)) return null;
 
         // 2. 위로 탐색하며 현재 코드 블록의 범위를 확인
         let isInsideSetting = false;
@@ -36,7 +37,8 @@ export default class SettingSuggest extends EditorSuggest<SettingKeyword> {
             if (l.includes("```card-buttons")) {
                 break;
             }
-            if (l.includes("[setting]")) isInsideSetting = true;
+            if (/^\s*(?:```|~~~)/.test(l)) return null;
+            if (l.trim() === "[setting]") isInsideSetting = true;
             if (l.includes("[card]")) {
                 isInsideSetting = false;
                 break;
@@ -76,28 +78,7 @@ export default class SettingSuggest extends EditorSuggest<SettingKeyword> {
     }
 
     renderSuggestion(item: SettingKeyword, el: HTMLElement): void {
-        el.addClass("setting-suggestion-item");
-        el.style.display = "flex";
-        el.style.alignItems = "center";
-        el.style.gap = "10px";
-        el.style.padding = "6px 12px";
-
-        const iconContainer = el.createEl("div");
-        iconContainer.style.color = "var(--text-accent)";
-        setIcon(iconContainer, item.icon);
-
-        const textContainer = el.createEl("div");
-        textContainer.style.display = "flex";
-        textContainer.style.flexDirection = "column";
-
-        textContainer.createEl("div", {
-            text: item.label,
-            attr: { style: "font-weight: 600; font-size: 0.9em;" }
-        });
-        textContainer.createEl("small", {
-            text: item.desc,
-            attr: { style: "opacity: 0.6; font-size: 0.75em;" }
-        });
+        renderKeyword(el, item);
     }
 
     selectSuggestion(item: SettingKeyword, evt: MouseEvent | KeyboardEvent): void {
