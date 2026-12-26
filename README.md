@@ -12,7 +12,7 @@ Requires Obsidian 1.5.7 or later. Action Cards was previously called **With Butt
 
 This guide covers **2.0.0**. The 1.0 and 1.1 pre-releases do not include the card or inline button builders.
 
-1. [Build from source](#develop) or download a [GitHub release](https://github.com/Ryeom/obsidian-with-buttons/releases) of 2.0.0 or later when available.
+1. [Build from source](#develop) or download a [GitHub release](https://github.com/Ryeom/obsidian-action-cards/releases) of 2.0.0 or later when available.
 2. Copy `main.js`, `manifest.json` and `styles.css` from the same build into `<vault>/.obsidian/plugins/with-buttons/`. Keep your existing `data.json` when upgrading.
 3. Reload Obsidian and enable **Action Cards** under **Settings → Community plugins**.
 
@@ -101,7 +101,7 @@ Use `npm run dev` for watch mode. The entry point is `src/main.ts`. The build pr
 
 ## Support
 
-[Report a bug or suggest a feature](https://github.com/Ryeom/obsidian-with-buttons/issues/new/choose) in English or Korean. Remove private note content, file paths and URLs before posting.
+[Report a bug or suggest a feature](https://github.com/Ryeom/obsidian-action-cards/issues/new/choose) in English or Korean. Remove private note content, file paths and URLs before posting.
 
 ## License
 

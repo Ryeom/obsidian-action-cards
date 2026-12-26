@@ -12,7 +12,7 @@ Obsidian 1.5.7 이상이 필요합니다. **With Buttons**에서 **Action Cards*
 
 이 가이드는 **2.0.0** 기준입니다. 기존 1.0과 1.1 사전 출시판에는 카드 및 인라인 버튼 생성기가 없습니다.
 
-1. [소스에서 빌드](../README.md#develop)하세요. [GitHub 릴리스](https://github.com/Ryeom/obsidian-with-buttons/releases)에 2.0.0 이상이 올라오면 해당 버전을 받아도 됩니다.
+1. [소스에서 빌드](../README.md#develop)하세요. [GitHub 릴리스](https://github.com/Ryeom/obsidian-action-cards/releases)에 2.0.0 이상이 올라오면 해당 버전을 받아도 됩니다.
 2. 같은 버전의 `main.js`, `manifest.json`, `styles.css`를 보관함의 `.obsidian/plugins/with-buttons/`에 넣으세요. 업데이트할 때는 기존 `data.json`을 유지하세요.
 3. Obsidian을 다시 불러오고 **설정 → 커뮤니티 플러그인 → Action Cards**를 켜세요.
 
@@ -128,4 +128,4 @@ Obsidian의 언어가 한국어이면 메뉴와 알림이 한국어로 표시되
 
 ## 문제 신고와 기능 제안
 
-[GitHub 이슈](https://github.com/Ryeom/obsidian-with-buttons/issues/new/choose)에서 버그 신고나 기능 제안을 선택해 한국어나 영어로 남겨 주세요. 공개 전에 개인 노트 내용, 파일 경로와 URL을 지워 주세요.
+[GitHub 이슈](https://github.com/Ryeom/obsidian-action-cards/issues/new/choose)에서 버그 신고나 기능 제안을 선택해 한국어나 영어로 남겨 주세요. 공개 전에 개인 노트 내용, 파일 경로와 URL을 지워 주세요.

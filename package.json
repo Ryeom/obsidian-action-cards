@@ -21,12 +21,12 @@
 	"license": "0BSD",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/Ryeom/obsidian-with-buttons.git"
+		"url": "git+https://github.com/Ryeom/obsidian-action-cards.git"
 	},
 	"bugs": {
-		"url": "https://github.com/Ryeom/obsidian-with-buttons/issues"
+		"url": "https://github.com/Ryeom/obsidian-action-cards/issues"
 	},
-	"homepage": "https://github.com/Ryeom/obsidian-with-buttons#readme",
+	"homepage": "https://github.com/Ryeom/obsidian-action-cards#readme",
 	"author": "Ryeom",
 	"devDependencies": {
 		"@codemirror/language": "6.13.1",
