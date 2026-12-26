@@ -34,12 +34,13 @@ export function validateInline(draft: InlineDraft) {
 export function readInline(content: string): InlineDraft | undefined {
 	const parsed = parseInline(content);
 	const action = actions.find(id => id === parsed.type && id !== "none");
-	if (!action || content.includes("${")) return;
+	if (!action) return;
 	const draft: InlineDraft = {
 		...newInline(parsed.label || parsed.value), action, preset: parsed.preset, value: parsed.value,
 		color: parsed.background ?? "", textColor: parsed.color ?? "",
 		icon: parsed.icon ?? "", extra: parsed.mobile ?? parsed.extra ?? ""
 	};
+	if (content.includes("${") && validateInline(draft)) return;
 	// Accept legacy shorthand and spaces. Don't drop unknown fields on save.
 	const fields = splitFields(content);
 	if (fields.length === 2) fields.push(parsed.value);

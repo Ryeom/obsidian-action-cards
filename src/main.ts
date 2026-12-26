@@ -23,12 +23,12 @@ export default class WithButtonsPlugin extends Plugin {
 	readonly renderers = new Set<CardBlockRenderer | InlineButtonChild>();
 	private renderTimer?: number;
 	private refreshAll = false;
+	private changedPaths = new Set<string>();
 
 	async onload() {
 		const saved = await this.loadData() as Partial<WithButtonsSettings> | null;
 		this.settings = {
 			...readLibrary(saved),
-			allowScripts: saved?.allowScripts === true,
 			customStyles: { ...saved?.customStyles },
 			palettes: { ...(saved?.palettes ?? DEFAULT_SETTINGS.palettes) },
 		};
@@ -37,10 +37,10 @@ export default class WithButtonsPlugin extends Plugin {
 		this.registerEditorSuggest(new SettingSuggest(this.app));
 		this.registerEditorExtension(livePreview(this));
 
-		this.registerEvent(this.app.vault.on("create", () => this.scheduleRender(true)));
-		this.registerEvent(this.app.vault.on("delete", () => this.scheduleRender(true)));
-		this.registerEvent(this.app.vault.on("rename", () => this.scheduleRender(true)));
-		this.registerEvent(this.app.vault.on("modify", () => this.scheduleRender(false)));
+		this.registerEvent(this.app.vault.on("create", () => this.scheduleRender()));
+		this.registerEvent(this.app.vault.on("delete", () => this.scheduleRender()));
+		this.registerEvent(this.app.vault.on("rename", () => this.scheduleRender()));
+		this.registerEvent(this.app.metadataCache.on("changed", file => this.scheduleRender(file.path)));
 		this.register(() => {
 			window.clearTimeout(this.renderTimer);
 			this.cancelFallback?.();
@@ -95,15 +95,19 @@ export default class WithButtonsPlugin extends Plugin {
 		});
 	}
 
-	private scheduleRender(all: boolean) {
+	private scheduleRender(path?: string) {
 		if (!this.renderers.size) return;
-		this.refreshAll ||= all;
+		if (path) this.changedPaths.add(path);
+		else this.refreshAll = true;
 		window.clearTimeout(this.renderTimer);
 		this.renderTimer = window.setTimeout(() => {
 			const refreshAll = this.refreshAll;
 			this.refreshAll = false;
+			const changed = this.changedPaths;
+			this.changedPaths = new Set();
 			this.renderers.forEach(renderer => {
-				if (renderer.hasDynamicText || (refreshAll && renderer instanceof CardBlockRenderer)) renderer.render();
+				if (refreshAll ? renderer instanceof CardBlockRenderer || renderer.hasDynamicText :
+					renderer.hasDynamicText && changed.has(renderer.path)) renderer.render();
 			});
 		}, 100);
 	}
@@ -117,6 +121,6 @@ export default class WithButtonsPlugin extends Plugin {
 
 	async saveSettings() {
 		await this.saveData(this.settings);
-		this.scheduleRender(true);
+		this.scheduleRender();
 	}
 }

@@ -66,7 +66,7 @@ export const inlinePresets = ["classic", "pill", "outline", "link", "marker", "k
 export type InlinePreset = typeof inlinePresets[number];
 
 export function parseInline(content: string) {
-	// Keep JavaScript's logical OR intact in labels, expressions and scripts.
+	// Preserve legacy labels containing pipes so unsupported buttons can still be displayed.
 	const [type = "", label = "", value, ...options] = splitFields(content);
 	const mobile = type === "url" && /^[a-z][a-z\d+.-]*:/i.test(options[0] ?? "") ? options.shift() : undefined;
 	// Keep positional colors and the mobile URL compatible with older notes.

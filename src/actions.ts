@@ -1,4 +1,4 @@
-import { runScript } from "./scripts";
+import { blockedAction, opensSource } from "./action-policy";
 import { App, Notice, Platform, TFile } from "obsidian";
 import { createNewFileFromTemplate } from "./template";
 import { splitFields } from "./syntax";
@@ -41,8 +41,9 @@ function openUrl(plugin: WithButtonsPlugin, address: string, scheme?: string) {
 export async function handleAction(plugin: WithButtonsPlugin, action: string, sourcePath: string) {
 	const app: ActionApp = plugin.app;
 	try {
-		if (plugin.settings.allowScripts !== true && action.includes("${")) {
-			new Notice("동적 값을 사용하려면 Action Cards 설정에서 JavaScript를 허용하세요.");
+		if (blockedAction(action)) return;
+		if (opensSource(action)) {
+			if (sourcePath) await app.workspace.openLinkText(sourcePath, sourcePath, true);
 			return;
 		}
 		const [type, first, second, ...rest] = splitFields(action);
@@ -76,9 +77,6 @@ export async function handleAction(plugin: WithButtonsPlugin, action: string, so
 			}
 			case "create":
 				await createNewFileFromTemplate(app, first, [second, ...rest].join("|"), sourcePath);
-				break;
-			case "js":
-				await runScript(plugin, value);
 				break;
 			case "toggle": {
 				const file = second ? app.metadataCache.getFirstLinkpathDest(second, sourcePath)

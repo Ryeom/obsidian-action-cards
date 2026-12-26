@@ -1,13 +1,15 @@
 import { setIcon, MarkdownRenderChild } from "obsidian";
 import { EditorView, WidgetType } from "@codemirror/view";
-import { resolveDynamicText } from "./scripts";
+import { displayText, displayColor, noteData } from "./fields";
+import { blockedAction } from "./action-policy";
+import { markDisabled } from "./disabled-button";
 import { handleAction } from "./actions";
 import { parseInline } from "./syntax";
 import type WithButtonsPlugin from "./main";
 
 const icons: Record<string, string> = {
 	copy: "copy", command: "terminal", url: "external-link", open: "file-text",
-	search: "search", create: "plus-square", js: "code-2", toggle: "check-square"
+	search: "search", create: "plus-square", js: "ban", toggle: "check-square"
 };
 
 export function drawInline(el: HTMLElement, button: ReturnType<typeof parseInline>) {
@@ -59,13 +61,21 @@ export class InlineButtonChild extends MarkdownRenderChild {
 	readonly hasDynamicText = this.content.includes("${");
 	private readonly button = parseInline(this.content);
 
-	constructor(el: HTMLElement, private plugin: WithButtonsPlugin, private content: string, private path: string) {
+	constructor(el: HTMLElement, private plugin: WithButtonsPlugin, private content: string, readonly path: string) {
 		super(el);
 	}
 
 	onload() {
 		this.plugin.renderers.add(this);
+		this.render();
+		const { type, value, mobile, extra } = this.button;
+		const option = mobile || extra;
+		const action = `${type}|${value}` + (option ? `|${option}` : "");
 		this.containerEl.setAttribute("role", "button");
+		if (blockedAction(action)) {
+			markDisabled(this.containerEl);
+			return;
+		}
 		this.containerEl.tabIndex = 0;
 		this.registerDomEvent(this.containerEl, "keydown", event => {
 			if (!event.repeat && (event.key === "Enter" || event.key === " ")) {
@@ -77,27 +87,27 @@ export class InlineButtonChild extends MarkdownRenderChild {
 		this.registerDomEvent(this.containerEl, "click", e => {
 			e.preventDefault();
 			e.stopPropagation();
-			const { type, value, mobile, extra } = this.button;
-			const option = mobile || extra;
-			const action = `${type}|${this.resolve(value)}` + (option ? `|${option}` : "");
 			void handleAction(this.plugin, action, this.path);
 		});
-		this.render();
 	}
-
-	private resolve(text: string) { return resolveDynamicText(this.plugin, text, this.path); }
 
 	render() {
 		const { label, value, color, background } = this.button;
+		const note = this.hasDynamicText ? noteData(this.plugin.app, this.path) : { path: this.path };
 		drawInline(this.containerEl, {
-			...this.button, label: this.resolve(label || value), value: "",
-			color: color && this.resolve(color), background: background && this.resolve(background)
+			...this.button, label: displayText(label || value, note), value: "",
+			color: displayColor(color, note), background: displayColor(background, note)
 		});
 	}
 
 	onunload() {
 		this.plugin.renderers.delete(this);
 		this.containerEl.removeClass("inline-card-button");
+		if (this.containerEl.hasClass("ac-unsupported")) {
+			this.containerEl.removeClass("ac-unsupported");
+			this.containerEl.removeAttribute("aria-disabled");
+			this.containerEl.removeAttribute("title");
+		}
 		this.containerEl.style.backgroundColor = this.containerEl.style.color = "";
 		this.containerEl.style.removeProperty("--ac-highlight");
 		delete this.containerEl.dataset.preset;

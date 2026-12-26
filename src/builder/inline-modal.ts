@@ -1,3 +1,4 @@
+import { displayText, noteData } from "../fields";
 import { applyInlineDesign, initialDesign, inlineDesign } from "../designs";
 import { designBar } from "./design-bar";
 import { Component, Editor, MarkdownFileInfo, Modal, Notice, setIcon } from "obsidian";
@@ -20,7 +21,7 @@ export function openInlineBuilder(plugin: WithButtonsPlugin, editor: Editor, ctx
 	}
 	plugin.builder?.close();
 	const path = ctx.file?.path;
-	plugin.builder = new InlineBuilder(plugin, edit, () => ctx.editor === editor && ctx.file?.path === path);
+	plugin.builder = new InlineBuilder(plugin, edit, path ?? "", () => ctx.editor === editor && ctx.file?.path === path);
 	plugin.builder.open();
 }
 
@@ -34,7 +35,7 @@ export class InlineBuilder extends Modal {
 	private samples = new Map<InlinePreset, HTMLButtonElement>();
 	private code = false;
 
-	constructor(private plugin: WithButtonsPlugin, private edit: Edit, private valid: () => boolean) {
+	constructor(private plugin: WithButtonsPlugin, private edit: Edit, private path: string, private valid: () => boolean) {
 		super(plugin.app);
 		this.shouldRestoreSelection = false;
 	}
@@ -113,7 +114,8 @@ export class InlineBuilder extends Modal {
 		}
 		const line = this.stage.createDiv({ cls: "ac-inline-line" });
 		line.createSpan({ text: before.length > 20 ? "…" + before.slice(-20) : before });
-		drawInline(line.createSpan(), { ...sample, label: draft.title.trim() || t("버튼 이름", "Button label") });
+		const label = displayText(draft.title.trim(), noteData(this.plugin.app, this.path));
+		drawInline(line.createSpan(), { ...sample, label: label || t("버튼 이름", "Button label"), value: "" });
 		line.createSpan({ text: after.length > 20 ? after.slice(0, 20) + "…" : after });
 	}
 

@@ -1,6 +1,8 @@
 import { columnCount, fixedLayout } from "./presets";
 import { MarkdownRenderChild, setIcon } from "obsidian";
-import { resolveDynamicText } from "./scripts";
+import { displayColor, displayText, noteData, visibleWhen, type NoteData } from "./fields";
+import { blockedAction } from "./action-policy";
+import { markDisabled } from "./disabled-button";
 import { applyStyle } from "./card-style";
 import { handleAction } from "./actions";
 import { CardData, parseCardBlock, parsePicture } from "./syntax";
@@ -12,7 +14,7 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 	private readonly block = parseCardBlock(this.source);
 	readonly hasDynamicText = this.source.includes("${");
 
-	constructor(el: HTMLElement, private source: string, private plugin: WithButtonsPlugin, private path: string, private preview = false) {
+	constructor(el: HTMLElement, private source: string, private plugin: WithButtonsPlugin, readonly path: string, private preview = false) {
 		super(el);
 	}
 
@@ -32,7 +34,7 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 			const target = event.target as Element | null;
 			const card = target?.closest<HTMLElement>(".card-item");
 			const action = card && this.actions.get(card);
-			if (action) void handleAction(this.plugin, this.resolve(action), this.path);
+			if (action) void handleAction(this.plugin, action, this.path);
 		});
 		this.render();
 	}
@@ -42,8 +44,6 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 		this.removeStyle?.();
 		this.containerEl.empty();
 	}
-
-	private resolve(value = "") { return this.preview ? value : resolveDynamicText(this.plugin, value, this.path); }
 
 	render() {
 		this.removeStyle?.();
@@ -59,19 +59,19 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 		const css = styles.map(id => this.plugin.settings.customStyles[id]).filter(Boolean).join("\n");
 		if (css) this.removeStyle = applyStyle(container, css);
 
+		const note = this.hasDynamicText ? noteData(this.plugin.app, this.path) : { path: this.path };
 		for (const card of cards) {
-			if (card.if && ["", "false", "null", "undefined"].includes(this.resolve(card.if))) continue;
-			this.renderCard(container, card);
+			if (visibleWhen(card.if, note)) this.renderCard(container, card, note);
 		}
 		const count = columnCount(preset, container.childElementCount, columns, autoColumns);
 		container.style.setProperty("--card-columns", String(count));
 	}
 
-	private renderCard(container: HTMLElement, data: CardData) {
+	private renderCard(container: HTMLElement, data: CardData, note: NoteData) {
 		const el = container.createDiv({ cls: "card-item" });
 		const palette = this.plugin.settings.palettes;
-		const bg = this.resolve(data.color);
-		const color = this.resolve(data.textColor);
+		const bg = displayColor(data.color, note);
+		const color = displayColor(data.textColor, note);
 		const background = palette[bg] ?? bg;
 		if (background) {
 			if (this.block.preset === "classic") el.style.backgroundColor = background;
@@ -81,8 +81,8 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 		else if (/^(red|#f00|#ff0000)$/i.test(background)) el.addClass("wb-red");
 
 		const { path, only } = parsePicture(data.picture ?? "");
-		const title = this.resolve(data.title);
-		const desc = this.resolve(data.desc);
+		const title = displayText(data.title ?? "", note);
+		const desc = displayText(data.desc ?? "", note);
 		const ratio = this.block.imageRatio;
 		const info = () => {
 			const box = el.createDiv({ cls: "card-info" });
@@ -119,6 +119,10 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 		}
 
 		const action = data.action;
+		if (action && blockedAction(action)) {
+			markDisabled(el);
+			return;
+		}
 		if (action && (this.block.preset === "minimal" || this.block.preset === "list") && !(only && src)) {
 			const mark = el.createSpan({ cls: "ac-action-mark", attr: { "aria-hidden": "true" } });
 			setIcon(mark, this.block.preset === "minimal" ? "arrow-up-right" : "chevron-right");
@@ -133,6 +137,7 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 	}
 
 	private resolveImagePath(path: string) {
+		if (path.includes("${")) return "";
 		if (/^https?:\/\//i.test(path)) return this.preview ? "" : path;
 		const { metadataCache, vault } = this.plugin.app;
 		const file = metadataCache.getFirstLinkpathDest(path, this.path);

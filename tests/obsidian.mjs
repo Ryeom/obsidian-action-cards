@@ -14,3 +14,5 @@ export function getFrontMatterInfo(source) {
 	const header = source.match(/^---\n[\s\S]*?\n---\n/);
 	return { exists: !!header, contentStart: header?.[0].length ?? 0 };
 }
+export const requireApiVersion = () => true;
+export const getLanguage = () => "ko";

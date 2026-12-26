@@ -896,3 +896,23 @@
     .ac-transfer-footer button { padding-inline: 9px; }
     .ac-share-setting.setting-item { flex-wrap: wrap; }
 }
+
+/* Old script buttons remain visible but cannot be triggered. */
+.card-buttons-container .card-item.ac-unsupported,
+.inline-card-button.ac-unsupported {
+    cursor: not-allowed;
+    opacity: .65;
+}
+.card-buttons-container .ac-disabled-icon {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: 6px 6px auto auto;
+    z-index: 6;
+    background: var(--background-primary);
+    color: var(--text-muted);
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+}
+.ac-disabled-icon svg { width: 14px; height: 14px; }

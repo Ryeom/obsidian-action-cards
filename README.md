@@ -52,7 +52,17 @@ In version 1.6.0 or later, open **Settings → Action Cards → My presets → S
 
 ![Import preview with a name conflict and an identical preset](./docs/import.png)
 
-Only design fields and preset names are shared. Named card palette colors are exported as values. Custom CSS stays local, so a style ID uses the destination vault's matching CSS if present. Imports leave notes, defaults and JavaScript permissions unchanged. Each file supports up to 500 designs and 1 MiB. Invalid files are rejected as a whole.
+Only design fields and preset names are shared. Named card palette colors are exported as values. Custom CSS stays local, so a style ID uses the destination vault's matching CSS if present. Imports leave notes and defaults unchanged. Each file supports up to 500 designs and 1 MiB. Invalid files are rejected as a whole.
+
+## Show note properties
+
+In either builder, use `${file.name}` for the current note’s name or `${prop.score}` for a property. For a button that changes its label when clicked, set the checkbox property `done` to false and paste this line into the note.
+
+```markdown
+`[!toggle|${prop.done ? "Reopen" : "Mark done"}|done!]`
+```
+
+**Upgrading to 2.0.0** removes script execution. Existing `js` buttons are disabled and the old permission is ignored. Your Markdown stays intact. Basic `dv.current()` fields still work without Dataview. See [supported fields and migration](./docs/syntax.md#note-fields) for examples and limits.
 
 ## Install or update manually
 
@@ -67,7 +77,6 @@ Requires Obsidian 1.5.7 or later. The plugin was previously named **With Buttons
 - No account, payment or telemetry. The builders work offline and store buttons in the note. Settings, palettes and custom styles are saved locally.
 - Website actions open the configured destination when clicked. A remote image in `picture` contacts its host when the note renders. Custom CSS can also reference remote assets. Use vault images and local styles to stay offline.
 - Actions can write to the clipboard, change note properties, create files or invoke other plugins. Check buttons in shared notes before using them.
-- **JavaScript is off by default.** Only enable it in a trusted vault. With it enabled, `js` actions run on click and `${...}` expressions can run automatically when a note opens or refreshes. Expressions also require Dataview. Scripts have plugin privileges and can modify files or access the network. Neither builder generates scripts.
 
 ## Develop
 
@@ -80,4 +89,4 @@ npm test
 npm run build
 ```
 
-Use `npm run dev` for watch mode. The project lint configuration reports dynamic execution in `src/scripts.ts` as warnings. See the [license](./LICENSE).
+Use `npm run dev` for watch mode. See the [license](./LICENSE).

@@ -20,5 +20,6 @@ export const messages = {
 	url: t("올바른 웹 주소를 입력하세요.", "Enter a valid web address."),
 	scheme: t("모바일 앱 주소를 확인하세요.", "Check the mobile app URL."),
 	json: t("JSON 속성 형식을 확인하세요.", "Check the JSON properties."),
-	expression: t("동적 표현식은 원문에서 편집하세요.", "Edit dynamic expressions in Markdown.")
+	expression: t("이 위치에서 지원하지 않는 표현식입니다. 이름이나 설명에 ${file.name}, ${prop.done} 등을 사용하세요.",
+		"Unsupported expression here. Try ${file.name} or ${prop.done} in a label or description.")
 };

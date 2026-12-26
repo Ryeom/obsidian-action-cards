@@ -197,3 +197,25 @@ test("inline validation rejects syntax delimiters and expressions", () => {
 		assert.ok(validateInline({ ...draft, ...patch }));
 	}
 });
+
+test("builders round-trip display fields and restrict dynamic action arguments", () => {
+	const draft = newDraft("${file.name}");
+	const card = draft.cards[0];
+	card.desc = '${prop.완료 ? "완료" : "진행 중"}';
+	card.action = "open";
+	card.value = "${file.path}";
+	assert.equal(validate(card), undefined);
+	assert.deepEqual(readDraft(serialize(draft)), draft);
+	const inline = newInline("${dv.current().file.name}");
+	inline.action = "open";
+	inline.value = "${dv.current().file.path}";
+	assert.equal(validateInline(inline), undefined);
+	assert.deepEqual(readInline(inlineContent(inline)), inline);
+	for (const title of ["${run()}", "${prop.a.b}", "${!prop.constructor}", "${prop.done", "${unknown${file.name}}"]) {
+		assert.equal(validate({ ...card, title }), "expression");
+		assert.equal(readInline(inlineContent({ ...inline, title })), undefined);
+	}
+	assert.equal(validate({ ...card, action: "command" }), "expression");
+	assert.equal(validateInline({ ...inline, value: "${prop.target}" }), "expression");
+	assert.equal(readDraft(serialize({ ...draft, cards: [{ ...card, desc: "${run()}" }] })), undefined);
+});

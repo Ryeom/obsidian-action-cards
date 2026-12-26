@@ -1,3 +1,5 @@
+import { opensSource } from "../action-policy";
+import { isDisplayTemplate } from "../fields";
 import type { Preset } from "../presets";
 import { parseCardBlock, parsePicture, splitFields } from "../syntax";
 
@@ -96,11 +98,18 @@ export function readDraft(source: string): Draft | undefined {
 		preset: block.preset, cards, columns: block.columns ?? 0, ratio, imageRatio: block.imageRatio,
 		horizontal: block.horizontal, style: block.styles.join(" ")
 	};
+	if (cards.some(card => !supportedFields(card))) return;
 	if (cards.some(card => card.action !== "url" && card.action !== "toggle" && card.action !== "create" && card.extra)) return;
 	return serialize(draft) === source ? draft : undefined;
 }
 
 export type Issue = "title" | "value" | "image" | "separator" | "url" | "scheme" | "json" | "expression";
+
+function supportedFields(card: DraftCard) {
+	return isDisplayTemplate(card.title) && isDisplayTemplate(card.desc) &&
+		![card.extra, card.icon, card.image, card.color, card.textColor].some(v => v.includes("${")) &&
+		(!card.value.includes("${") || (!card.extra.trim() && opensSource(card.action + "|" + card.value)));
+}
 
 export function validate(card: DraftCard): Issue | undefined {
 	if (!card.title.trim()) return "title";
@@ -108,7 +117,7 @@ export function validate(card: DraftCard): Issue | undefined {
 	if (card.action !== "none" && !card.value.trim()) return "value";
 	if (Object.values(card).some(v => typeof v === "string" && /[\r\n]/.test(v))) return "separator";
 	if (card.value.includes("|") || card.extra.includes("|")) return "separator";
-	if ([card.title, card.desc, card.value, card.extra].some(v => v.includes("${"))) return "expression";
+	if (!supportedFields(card)) return "expression";
 	if (card.action === "url") {
 		const value = card.value.trim();
 		if (/^[a-z][\w+.-]*:/i.test(value) && !/^https?:\/\//i.test(value)) return "url";

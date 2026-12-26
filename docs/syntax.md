@@ -84,6 +84,44 @@ These examples go after `action:` in a card. Inline buttons use the same action 
 
 The optional final field of `create` can also be a JSON object, for example `{"status":"draft"}`. Specified properties overwrite matching keys. Rewriting the new note's YAML can change formatting and remove comments. The original template is left intact.
 
-## Legacy scripting
+## Note fields
 
-JavaScript is disabled by default. Neither builder writes scripts. Existing `js` actions require explicit opt-in under **Settings → Action Cards**. Dynamic `${...}` expressions also require Dataview. They can run when a note opens or refreshes, without a click. Both run with plugin privileges, including file and network access. Leave scripting disabled in vaults containing untrusted notes.
+Version 2.0.0 reads fields from the note containing the button. Use them in card titles, descriptions and inline labels in either builder. The preview displays the current value and the Markdown keeps the placeholder.
+
+| Field | Result |
+| --- | --- |
+| `${file.name}` | File name without the final `.md` |
+| `${file.path}` | Vault path including the file extension |
+| `${prop.score}` | A text, number or checkbox property in the note’s frontmatter |
+| `${prop.done ? "Done" : "In progress"}` | One of two quoted strings based on a property |
+| `${!prop.done}` | The opposite of a checkbox value |
+
+In Source mode, you can also use a single field as an `if` condition and choose colors conditionally. Paste this into a new note. The button changes its label when you select it and hides the card when the task is done.
+
+````markdown
+---
+done: false
+---
+
+`[!toggle|${prop.done ? "Reopen" : "Mark done"}|done!]`
+
+```card-buttons
+[setting]
+columns: 1
+preset: list
+
+[card]
+title: ${file.name}
+desc: Ready for review
+if: ${!prop.done}
+action: open | ${file.path}
+```
+````
+
+Use letters, digits, underscores or hyphens in property names. Conditions accept a leading `!` and two single- or double-quoted alternatives. Use actual checkboxes for boolean values. Unknown fields, missing properties and unsupported expressions stay visible as written in text. An unresolved `if` hides the card. Values are read once and never interpreted as more fields.
+
+### Migrating from 1.x
+
+- Action Cards no longer runs JavaScript from notes. The former permission has no effect. Existing Markdown is preserved. Replace disabled `js` actions in Source mode with a [built-in action](#actions), such as `toggle | done` or `command | graph:open`.
+- `${dv.current().file.name}`, `${dv.current().file.path}` and `${dv.current().done}` are aliases for the corresponding file fields and `${prop.done}`. Simple conditions using these aliases also work. No Dataview installation is needed. Inline Dataview fields outside frontmatter, arbitrary function calls, nested values, lists and arithmetic are unsupported.
+- Only `open | ${file.path}` and its legacy spelling `open | ${dv.current().file.path}` accept a dynamic action target. Other actions containing placeholders are disabled. Use literal command IDs, URLs, paths and other action arguments. Image paths must also be literal.

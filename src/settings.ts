@@ -14,14 +14,12 @@ import { markdown, newDraft } from "./builder/model";
 import { inlineMarkdown, newInline } from "./builder/inline-model";
 
 export interface WithButtonsSettings extends Library {
-	allowScripts: boolean;
 	customStyles: Record<string, string>;
 	palettes: Record<string, string>;
 }
 
 export const DEFAULT_SETTINGS: WithButtonsSettings = {
 	designs: [], defaults: { card: "classic", inline: "pill" },
-	allowScripts: false,
 	customStyles: {},
 	palettes: { Primary: "#007bff", Danger: "#dc3545", Success: "#28a745", Warning: "#ffc107" }
 };
@@ -174,19 +172,6 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 					});
 				}
 			}))]
-		}, {
-			type: "group", heading: t("고급 설정", "Advanced"),
-			items: [{
-				name: t("JavaScript 실행 허용", "Allow JavaScript"),
-				desc: t("신뢰하는 보관함에서만 켜세요. js 버튼과 노트를 열 때 자동 실행되는 ${...} 표현식이 파일을 변경하거나 네트워크에 접근할 수 있습니다.",
-					"Only enable in trusted vaults. Script buttons and ${...} expressions can change files or access the network. Expressions run automatically on open."),
-				render: setting => {
-					setting.addToggle(toggle => toggle.setValue(settings.allowScripts).onChange(async enabled => {
-						settings.allowScripts = enabled;
-						await this.plugin.saveSettings();
-					}));
-				}
-			}]
 		}, {
 			type: "group", heading: t("도움말", "Help"),
 			items: [{

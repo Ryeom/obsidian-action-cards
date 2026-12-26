@@ -7,7 +7,8 @@ const jiti = createJiti(import.meta.url, {
 	alias: { obsidian: fileURLToPath(new URL("./obsidian.mjs", import.meta.url)) }
 });
 const { parseCardBlock, parseInline, parsePicture, splitFields } = await jiti.import("../src/syntax.ts");
-const { resolveDynamicText } = await jiti.import("../src/scripts.ts");
+const { displayText, displayColor, visibleWhen, noteData } = await jiti.import("../src/fields.ts");
+const { blockedAction } = await jiti.import("../src/action-policy.ts");
 const { handleAction } = await jiti.import("../src/actions.ts");
 const { Notice, TFile } = await jiti.import("obsidian");
 
@@ -58,24 +59,71 @@ test("logical OR in scripts and Dataview labels is not a field separator", () =>
 	assert.equal(parseInline("open|${dv.current().name || 'Untitled'}|Test").value, "Test");
 });
 
-test("scripts and dynamic text require a literal true opt-in", async () => {
-	const app = { count: 0, plugins: { getPlugin: () => ({ api: {} }) } };
-	const expr = "${++app.count}";
-	for (const allowScripts of [undefined, false, "true"]) {
+test("legacy scripts are inert even with a previously enabled vault and Dataview", async () => {
+	const app = { count: 0, plugins: { getPlugin() { throw Error("Unexpected Dataview lookup"); } } };
+	for (const allowScripts of [undefined, false, "true", true]) {
 		const plugin = { app, settings: { allowScripts } };
-		await handleAction(plugin, "js|app.count++", "Test.md");
-		assert.equal(resolveDynamicText(plugin, expr, "Test.md"), expr);
+		for (const action of ["js|app.count++", "js | Label | app.count++", " JS | app.count++ "]) {
+			assert.ok(blockedAction(action));
+			await handleAction(plugin, action, "Test.md");
+		}
 		assert.equal(app.count, 0);
 	}
 });
 
-test("opted-in actions and dv.current use the source note", async () => {
-	const api = { page: path => ({ path }) };
-	const plugin = { settings: { allowScripts: true }, app: { plugins: { getPlugin: () => ({ api }) } } };
-	await handleAction(plugin, "js | Run | app.check = app.check || 123", "Source.md");
-	assert.equal(plugin.app.check, 123);
-	assert.equal(resolveDynamicText(plugin, "${dv.current().path}", "Source.md"), "Source.md");
-	assert.equal(api.current, undefined);
+test("dynamic display reads only scalar values from the source note", () => {
+	const properties = { score: 0, done: false, 상태: "초안", count: 3, other: {x: 1} };
+	const app = { metadataCache: { getCache(path) {
+		assert.equal(path, "Folder/Note.v2.md");
+		return { frontmatter: properties };
+	} } };
+	const note = noteData(app, "Folder/Note.v2.md");
+	assert.equal(displayText("${file.name} · ${dv.current().file.path}", note), "Note.v2 · Folder/Note.v2.md");
+	assert.equal(displayText("${dv.current().file.name} ${prop.상태} ${dv.current().score}", note), "Note.v2 초안 0");
+	assert.equal(displayText('${dv.current().done ? "완료" : "진행중"}', note), "진행중");
+	assert.equal(displayText("${prop.count ? 'yes' : 'no'}", note), "yes");
+	assert.equal(visibleWhen("${!dv.current().done}", note), true);
+	assert.equal(visibleWhen("${prop.done}", note), false);
+	assert.equal(visibleWhen("${prop.missing}", note), false);
+	assert.equal(visibleWhen("false", note), false);
+	assert.equal(visibleWhen("true", note), true);
+	assert.equal(displayColor('${prop.done ? "#00b894" : "#636e72"}', note), "#636e72");
+	properties.done = true;
+	assert.equal(visibleWhen("${dv.current().done}", note), true);
+	assert.equal(displayColor('${prop.done ? "#00b894" : "#636e72"}', note), "#00b894");
+});
+
+test("unsupported input is inert and field results are never parsed twice", () => {
+	const properties = Object.create({ inherited: "hidden" });
+	Object.assign(properties, { list: [12], nested: { score: 4 }, indirect: "${file.name}", paint: "url(https://example.org)" });
+	Object.defineProperty(properties, "getter", { get() { throw Error("getter was called"); } });
+	const note = { path: "A.md", properties };
+	for (const input of ["${++app.count}", "${dv.pages()}", "${prop.list}", "${prop.inherited}", "${prop.getter}",
+		"${dv.current().nested.score}", "${prop.constructor}", "${prop.__proto__}", "${prop.indirect ? run() : 0}"]) {
+		assert.equal(displayText(input, note), input);
+		assert.equal(visibleWhen(input, note), false);
+	}
+	assert.equal(displayText("${prop.indirect}", note), "${file.name}");
+	assert.equal(displayColor("${prop.paint}", note), "");
+});
+
+test("only an exact open-source-note target is supported in actions", async () => {
+	const calls = [];
+	const app = {
+		commands: { executeCommandById: (...args) => calls.push(args) },
+		workspace: { openLinkText: (...args) => calls.push(args) }
+	};
+	const plugin = { app, settings: { allowScripts: true } };
+	for (const action of ["${prop.type} | x", "command | ${prop.cmd}", "url | https://example.org/${file.path}",
+		"open | ${prop.path}", "open | ${file.path} | other", "toggle | ${prop.done}"]) {
+		assert.ok(blockedAction(action));
+		await handleAction(plugin, action, "A.md");
+	}
+	assert.deepEqual(calls, []);
+	for (const target of ["${file.path}", "${dv.current().file.path}"]) {
+		await handleAction(plugin, "open | " + target, "Folder/Note.md");
+	}
+	assert.deepEqual(calls, Array(2).fill(["Folder/Note.md", "Folder/Note.md", true]));
 });
 
 test("open uses the button's source path and supports legacy labelled cards", async () => {
