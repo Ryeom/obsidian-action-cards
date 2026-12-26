@@ -8,15 +8,23 @@
 
 ## 설치 및 업데이트
 
-Obsidian 1.5.7 이상이 필요합니다. **With Buttons**에서 **Action Cards**로 이름이 바뀌었지만 플러그인 ID와 폴더 이름은 `with-buttons`로 유지됩니다.
-
-이 가이드는 **2.0.0** 기준입니다. 기존 1.0과 1.1 사전 출시판에는 카드 및 인라인 버튼 생성기가 없습니다.
+Action Cards 2.0.0은 Obsidian 1.5.7 이상에서 동작합니다. **With Buttons**나 이전 버전의 Action Cards를 `with-buttons` 폴더에 설치했다면 [먼저 기존 설정을 옮겨 주세요](#기존-설정-옮기기).
 
 1. [소스에서 빌드](../README.md#develop)하세요. [GitHub 릴리스](https://github.com/Ryeom/obsidian-action-cards/releases)에 2.0.0 이상이 올라오면 해당 버전을 받아도 됩니다.
-2. 같은 버전의 `main.js`, `manifest.json`, `styles.css`를 보관함의 `.obsidian/plugins/with-buttons/`에 넣으세요. 업데이트할 때는 기존 `data.json`을 유지하세요.
+2. 같은 버전의 `main.js`, `manifest.json`, `styles.css`를 보관함의 `.obsidian/plugins/action-cards/`에 넣으세요. 업데이트할 때는 기존 `data.json`을 유지하세요.
 3. Obsidian을 다시 불러오고 **설정 → 커뮤니티 플러그인 → Action Cards**를 켜세요.
 
-### 2.0.0으로 업데이트할 때
+### 기존 설정 옮기기
+
+플러그인 ID가 `with-buttons`에서 `action-cards`로 바뀌어 Obsidian은 둘을 별개로 인식합니다. 보관함마다 한 번씩 아래 절차를 진행하세요.
+
+1. 기존 플러그인을 끄고 Obsidian을 종료한 뒤 `.obsidian/plugins/with-buttons/` 폴더를 보관함 밖에 백업하세요.
+2. 기존 폴더 이름을 `action-cards`로 바꾸세요. 설정, 프리셋, 팔레트, 사용자 CSS가 담긴 `data.json`은 그대로 두세요. 두 폴더가 이미 있다면 둘 다 백업한 뒤 사용할 설정이 있는 폴더만 `action-cards`로 남기세요. 두 설정 파일이 서로 덮어쓰이지 않도록 주의하세요.
+3. 위의 세 파일을 설치하고 **Action Cards**를 켜세요. 기존에 지정한 단축키는 **설정 → 단축키**에서 다시 지정하세요.
+
+기존 `card-buttons` 블록과 인라인 버튼 문법은 그대로 쓸 수 있습니다. 버튼이나 자동화에서 이 플러그인의 명령 ID를 직접 호출했다면 `with-buttons:open-card-builder`를 `action-cards:open-card-builder`로 바꾸는 식으로 접두사만 변경하세요.
+
+### 1.x에서 2.0.0으로 업데이트할 때
 
 - 노트의 JavaScript를 실행하는 기능과 허용 설정을 제거했습니다. 기존 노트는 자동 수정되지 않습니다. 예전 설정에서 실행을 허용했어도 `js` 버튼은 비활성화됩니다.
 - 속성 전환은 `toggle | done`, 명령 실행은 `command | 명령어ID`처럼 소스 모드에서 기본 동작으로 바꾸세요.

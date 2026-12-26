@@ -8,13 +8,21 @@ Build dashboards and inline buttons in Obsidian. Preview each shortcut as you ed
 
 ## Install or update manually
 
-Requires Obsidian 1.5.7 or later. Action Cards was previously called **With Buttons**. The plugin ID and folder name remain `with-buttons`.
-
-This guide covers **2.0.0**. The 1.0 and 1.1 pre-releases do not include the card or inline button builders.
+Action Cards 2.0.0 requires Obsidian 1.5.7 or later. If you have **With Buttons** or an earlier build of Action Cards in a `with-buttons` folder, [migrate your installation first](#migrate-from-with-buttons).
 
 1. [Build from source](#develop) or download a [GitHub release](https://github.com/Ryeom/obsidian-action-cards/releases) of 2.0.0 or later when available.
-2. Copy `main.js`, `manifest.json` and `styles.css` from the same build into `<vault>/.obsidian/plugins/with-buttons/`. Keep your existing `data.json` when upgrading.
+2. Copy `main.js`, `manifest.json` and `styles.css` from the same build into `<vault>/.obsidian/plugins/action-cards/`. Keep your existing `data.json` when upgrading.
 3. Reload Obsidian and enable **Action Cards** under **Settings → Community plugins**.
+
+### Migrate from With Buttons
+
+The plugin ID changed from `with-buttons` to `action-cards`. Obsidian treats them as separate plugins. Follow these steps once per vault.
+
+1. Disable the old plugin, quit Obsidian and back up the `.obsidian/plugins/with-buttons/` folder outside the vault.
+2. Rename that folder to `action-cards`. Keep `data.json` for settings, presets, palettes and custom styles. If both folders exist, back up both and keep only the installation you want under `action-cards`. Avoid overwriting either settings file.
+3. Install the three files above and enable **Action Cards**. Reassign any plugin hotkeys under **Settings → Hotkeys**.
+
+Existing `card-buttons` blocks and inline buttons keep their syntax. If a button or automation calls this plugin by command ID, change the prefix from `with-buttons:` to `action-cards:` (for example, `action-cards:open-card-builder`).
 
 **Upgrading from 1.x?** Version 2.0.0 removes JavaScript execution from notes. Existing `js` buttons are disabled and the old permission is ignored. Your Markdown stays intact. Basic `dv.current()` fields work without Dataview. See [supported fields and migration](./docs/syntax.md#note-fields).
 

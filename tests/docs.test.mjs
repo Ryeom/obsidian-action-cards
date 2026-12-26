@@ -7,6 +7,15 @@ const jiti = createJiti(import.meta.url);
 const { readDraft, serialize, validate } = await jiti.import("../src/builder/model.ts");
 const { readInline, inlineContent, validateInline } = await jiti.import("../src/builder/inline-model.ts");
 
+test("both installation guides use the stable Action Cards plugin ID", () => {
+	const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
+	assert.equal(manifest.id, "action-cards");
+	for (const path of ["README.md", "docs/README.ko.md"]) {
+		const guide = readFileSync(new URL("../" + path, import.meta.url), "utf8");
+		assert.ok(guide.includes(`.obsidian/plugins/${manifest.id}/`), path);
+	}
+});
+
 test("the guides and screenshot gallery link to existing files and headings", () => {
 	for (const path of ["README.md", "docs/README.ko.md", "docs/screenshots/README.md", "docs/syntax.md", "docs/try-it.md"]) {
 		const page = new URL("../" + path, import.meta.url);

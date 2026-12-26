@@ -1,5 +1,5 @@
 {
-	"name": "with-buttons",
+	"name": "action-cards",
 	"version": "2.0.0",
 	"description": "Build dashboards and inline buttons in Markdown with live previews and reusable design presets.",
 	"main": "main.js",
