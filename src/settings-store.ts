@@ -1,6 +1,7 @@
 import { readLibrary, type Library } from "./designs";
 
 export interface WithButtonsSettings extends Library {
+	fitDataview: boolean;
 	customStyles: Record<string, string>;
 	palettes: Record<string, string>;
 }
@@ -27,6 +28,7 @@ export class SettingsStore {
 	constructor(raw: Partial<WithButtonsSettings> | null, private write: (data: WithButtonsSettings) => Promise<void>) {
 		this.current = {
 			...readLibrary(raw),
+			fitDataview: raw?.fitDataview === true,
 			customStyles: readMap(raw?.customStyles),
 			palettes: readMap(raw?.palettes, defaultPalette)
 		};

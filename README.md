@@ -42,6 +42,10 @@ To edit a generated button, switch to Source mode, place the cursor inside its c
 
 ## Choose a design
 
+Card grids follow the note width set by your theme in Reading view and Live Preview. No CSS snippet is required.
+
+If you use DataviewJS, turn on **Settings → Action Cards → Note layout → Fit DataviewJS widgets to note width** to align full-width widgets with your cards. This option is off by default. With **Readable line length** enabled, it also applies to notes without cards. It overrides inline maximum widths on outer widgets styled with `width: 100%`. Wide and dashboard notes keep their own layouts. To exclude another note, add `keep-widget-width` to its `cssclasses` property.
+
 **Cards** work well for a start page. Use Launcher for app-like shortcuts, List for compact rows, or Cover for a photo with a title. Cover draws a landscape when no image is set. Classic, Minimal and Pop let you adjust the split between the visual and text.
 
 ![The same three shortcuts in all six card designs](./docs/en/presets.png)

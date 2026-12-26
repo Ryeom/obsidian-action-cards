@@ -170,6 +170,17 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 				}
 			}))]
 		}, {
+			type: "group", heading: strings.settings.layout,
+			items: [{
+				name: strings.settings.fitDataview,
+				desc: strings.settings.fitDataviewHint,
+				render: setting => {
+					setting.addToggle(toggle => toggle.setValue(settings.fitDataview).onChange(async value => {
+						if (!await this.save(() => ({ fitDataview: value }))) toggle.setValue(settings.fitDataview);
+					}));
+				}
+			}]
+		}, {
 			type: "group", heading: strings.settings.help,
 			items: [{
 				name: strings.settings.copyExamples,

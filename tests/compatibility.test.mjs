@@ -12,9 +12,54 @@ const { handleAction } = await jiti.import("../src/actions.ts");
 const { Notice, TFile, Platform } = await jiti.import("obsidian");
 const { inlineRanges } = await jiti.import("../src/live-preview.ts");
 const { SettingsStore, styleChange } = await jiti.import("../src/settings-store.ts");
+const { registerNoteLayout } = await jiti.import("../src/note-layout.ts");
 const { default: ActionSuggest } = await jiti.import("../src/action-suggest.ts");
 const { default: FileSuggest } = await jiti.import("../src/file-suggest.ts");
 const { default: SettingSuggest } = await jiti.import("../src/setting-suggest.ts");
+
+test("Dataview layout is opt-in and survives unrelated settings changes", async () => {
+	for (const raw of [null, {}, { fitDataview: "true" }, { fitDataview: false }]) {
+		assert.equal(new SettingsStore(raw, async () => {}).current.fitDataview, false);
+	}
+	let persisted;
+	const store = new SettingsStore(null, async next => { persisted = next; });
+	await store.save(() => ({ fitDataview: true }));
+	await store.save(() => ({ customStyles: { personal: "css" } }));
+	assert.equal(new SettingsStore(persisted, async () => {}).current.fitDataview, true);
+});
+
+test("note width follows the setting in existing and new windows and resets on unload", () => {
+	const makeDoc = () => {
+		const classes = new Set(["theme-dark"]);
+		return { classes, body: { classList: { toggle(key, enabled) {
+			if (enabled) classes.add(key);
+			else classes.delete(key);
+		} } } };
+	};
+	const main = makeDoc(), popout = makeDoc(), extra = makeDoc();
+	const listeners = new Map();
+	const workspace = {
+		containerEl: { ownerDocument: main },
+		iterateAllLeaves: visit => visit({ getContainer: () => ({ doc: popout }) }),
+		on: (name, fn) => listeners.set(name, fn)
+	};
+	let unload;
+	const update = registerNoteLayout({
+		app: { workspace }, registerEvent() {}, register(fn) { unload = fn; }
+	}, false);
+	const enabled = doc => doc.classes.has("ac-fit-dataview");
+	assert.equal(enabled(main), false);
+	update(true);
+	listeners.get("window-open")({}, { document: extra });
+	assert.ok([main, popout, extra].every(enabled));
+	update(false);
+	assert.ok(![main, popout, extra].some(enabled));
+	listeners.get("window-close")({}, { document: extra });
+	update(true);
+	assert.equal(enabled(extra), false);
+	unload();
+	for (const doc of [main, popout, extra]) assert.deepEqual([...doc.classes], ["theme-dark"]);
+});
 
 test("settings refresh uses the legacy renderer before 1.13 and update from 1.13", async t => {
 	const { api } = await jiti.import("obsidian");

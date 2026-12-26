@@ -13,9 +13,11 @@ import { isInlineAction } from "./action-policy";
 import { InlineButtonChild } from "./inline-button";
 import { CardBlockRenderer } from "./card-renderer";
 import { livePreview } from "./live-preview";
+import { registerNoteLayout } from "./note-layout";
 
 export default class WithButtonsPlugin extends Plugin {
 	private store: SettingsStore;
+	private updateLayout: (enabled: boolean) => void;
 	settings: WithButtonsSettings;
 	designer?: DesignEditor;
 	transfer?: TransferModal;
@@ -31,6 +33,7 @@ export default class WithButtonsPlugin extends Plugin {
 		const saved = await this.loadData() as Partial<WithButtonsSettings> | null;
 		this.store = new SettingsStore(saved, data => this.saveData(data));
 		this.settings = this.store.current;
+		this.updateLayout = registerNoteLayout(this, this.settings.fitDataview);
 		this.registerEditorSuggest(new FileSuggest(this.app));
 		this.registerEditorSuggest(new ActionSuggest(this.app));
 		this.registerEditorSuggest(new SettingSuggest(this.app));
@@ -116,8 +119,9 @@ export default class WithButtonsPlugin extends Plugin {
 	}
 
 	async saveSettings(change: SettingsChange) {
-		const { palettes, customStyles } = this.settings;
+		const { palettes, customStyles, fitDataview } = this.settings;
 		await this.store.save(change);
+		if (fitDataview !== this.settings.fitDataview) this.updateLayout(this.settings.fitDataview);
 		if (palettes !== this.settings.palettes || customStyles !== this.settings.customStyles) this.scheduleRender();
 		this.settingsTab?.refresh();
 	}

@@ -24,11 +24,6 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 
 	onload() {
 		if (this.preview) { this.render(); return; }
-		const embed = this.containerEl.closest<HTMLElement>(".cm-embed-block");
-		if (embed) {
-			embed.addClass("ac-card-embed");
-			this.register(() => embed.removeClass("ac-card-embed"));
-		}
 		this.plugin.renderers.add(this);
 		this.registerDomEvent(this.containerEl, "keydown", event => {
 			const target = event.target as HTMLElement | null;

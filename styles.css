@@ -8,7 +8,10 @@
     display: grid;
     grid-template-columns: repeat(var(--card-columns), minmax(0, 1fr));
     gap: 10px;
+    box-sizing: border-box;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     padding: 15px 5px;
     margin: 0.5rem 0;
     overflow-x: auto;
@@ -230,9 +233,32 @@
     font-weight: 500;
 }
 
-/* 편집 모드 컨테이너 확장 */
-.cm-embed-block.ac-card-embed {
+/* The theme sets the note width. Keep padding and the grid inside that block. */
+:where(.block-language-card-buttons) {
+    box-sizing: border-box;
+    min-width: 0;
     max-width: 100%;
+}
+
+/* Optional compatibility for top-level DataviewJS output in readable notes. */
+.ac-fit-dataview :is(.markdown-preview-view, .markdown-source-view.mod-cm6).is-readable-line-width:not(.dashboard, .wide, .max, .wide_content_width_100, .keep-widget-width)
+:is(.markdown-preview-sizer > .el-pre, .cm-content > .cm-embed-block) > .block-language-dataviewjs {
+    /* Minimal can size these to the full line length in a narrow pane. */
+    & > :is(p, h1, h2, h3, h4, h5, h6) {
+        max-width: 100%;
+    }
+
+    /* dv.paragraph can wrap a full-width widget in a paragraph and a span. */
+    & > div:first-of-type,
+    & > p > div:first-of-type,
+    & > p > span > div:first-of-type {
+        &:is([style^="width: 100%"], [style^="width:100%"],
+            [style*="; width: 100%"], [style*=";width:100%"],
+            [style*="; width:100%"], [style*=";width: 100%"]):not(:has(> table, > img, > video, > iframe)) {
+            box-sizing: border-box;
+            max-width: 100% !important;
+        }
+    }
 }
 
 @media screen and (max-width: 600px) {
