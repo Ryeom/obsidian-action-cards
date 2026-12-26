@@ -1,3 +1,5 @@
+import { readLibrary, type Library } from "./designs";
+import { DesignEditor } from "./builder/design-editor";
 import { InlineBuilder, openInlineBuilder } from "./builder/inline-modal";
 import { CardBuilder, openBuilder } from "./builder/modal";
 import { t } from "./builder/labels";
@@ -12,6 +14,8 @@ import { livePreview } from "./live-preview";
 
 export default class WithButtonsPlugin extends Plugin {
 	settings: WithButtonsSettings;
+	designer?: DesignEditor;
+	private settingsTab?: WithButtonsSettingTab;
 	builder?: CardBuilder | InlineBuilder;
 	cancelFallback?: () => void;
 	readonly renderers = new Set<CardBlockRenderer | InlineButtonChild>();
@@ -21,6 +25,7 @@ export default class WithButtonsPlugin extends Plugin {
 	async onload() {
 		const saved = await this.loadData() as Partial<WithButtonsSettings> | null;
 		this.settings = {
+			...readLibrary(saved),
 			allowScripts: saved?.allowScripts === true,
 			customStyles: { ...saved?.customStyles },
 			palettes: { ...(saved?.palettes ?? DEFAULT_SETTINGS.palettes) },
@@ -37,6 +42,7 @@ export default class WithButtonsPlugin extends Plugin {
 		this.register(() => {
 			window.clearTimeout(this.renderTimer);
 			this.cancelFallback?.();
+			this.designer?.close();
 			this.builder?.close();
 			this.renderers.forEach(renderer => renderer.unload());
 			this.renderers.clear();
@@ -53,7 +59,8 @@ export default class WithButtonsPlugin extends Plugin {
 		this.registerMarkdownCodeBlockProcessor("card-buttons", (source, el, ctx) => {
 			ctx.addChild(new CardBlockRenderer(el, source, this, ctx.sourcePath));
 		});
-		this.addSettingTab(new WithButtonsSettingTab(this.app, this));
+		this.settingsTab = new WithButtonsSettingTab(this.app, this);
+		this.addSettingTab(this.settingsTab);
 
 		const builderName = t("카드 만들기 또는 편집", "Create or edit cards");
 		this.addCommand({
@@ -96,6 +103,13 @@ export default class WithButtonsPlugin extends Plugin {
 				if (renderer.hasDynamicText || (refreshAll && renderer instanceof CardBlockRenderer)) renderer.render();
 			});
 		}, 100);
+	}
+
+	async saveLibrary(library: Library) {
+		const next = { ...this.settings, ...library };
+		await this.saveData(next);
+		Object.assign(this.settings, library);
+		this.settingsTab?.refresh();
 	}
 
 	async saveSettings() {

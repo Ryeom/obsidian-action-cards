@@ -30,11 +30,23 @@ To edit a generated button, switch to Source mode, place the cursor inside its c
 
 Both builders support opening notes and websites, searching the vault, running commands, copying text, creating notes from templates and toggling properties. Search requires the **Search** core plugin.
 
+## Save a preset
+
+Select **Save preset** in either builder, give the design a name and select **Save**. The saved design is applied to your current draft. Use **Apply saved preset** to reuse it in another note. You can also create, rename, edit or delete designs under **Settings → Action Cards → My presets**.
+
+- **Cards** remember the layout, custom style ID and sequence of color pairs. The sequence repeats as you add cards. Card icons, images and text stay with the note.
+- **Inline buttons** remember the preset, colors and icon choice, including Auto and Text only. Labels and actions stay with the note.
+- Defaults are independent for cards and inline buttons. They only affect new items. Editing or deleting a preset never rewrites existing notes. Named palette colors and custom CSS are still resolved from the vault settings.
+
+![A named card preset with a two-color sequence and a live preview](./docs/preset-editor.png)
+
+To try the examples without a download, use **Settings → Action Cards → Help → Copy Markdown** and paste into a new note.
+
 ## Install or update manually
 
 Requires Obsidian 1.5.7 or later. The plugin was previously named **With Buttons**. Its folder and ID remain `with-buttons`.
 
-1. Build from source or use the three files from a [matching release](https://github.com/Ryeom/obsidian-with-buttons/releases). The builders require version 1.4.0 or later for both cards and inline buttons.
+1. Build from source or use the three files from a [matching release](https://github.com/Ryeom/obsidian-with-buttons/releases). Both builders are available from 1.4.0. Saved presets require 1.5.0 or later.
 2. Place `main.js`, `manifest.json` and `styles.css` in `<vault>/.obsidian/plugins/with-buttons/`. Keep your existing `data.json` when upgrading.
 3. Reload Obsidian and enable **Action Cards** under **Settings → Community plugins**.
 

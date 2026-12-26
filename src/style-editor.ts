@@ -1,3 +1,4 @@
+import { t } from "./builder/labels";
 import { App, Modal, Notice, Setting, TextAreaComponent } from "obsidian";
 import { applyStyle } from "./card-style";
 
@@ -11,41 +12,41 @@ export class CSSEditModal extends Modal {
 
 	onOpen() {
 		this.modalEl.addClass("wb-style-editor");
-		this.titleEl.setText("테마 스타일 편집");
+		this.titleEl.setText(t("테마 스타일 편집", "Edit card style"));
 		const grid = this.contentEl.createDiv({ cls: "wb-style-grid" });
 		const left = grid.createDiv();
 		const preview = left.createDiv({ cls: "wb-preview" }).createDiv({ cls: "card-buttons-container" });
 		const card = preview.createDiv({ cls: "card-item" });
 		const image = card.createDiv({ cls: "card-img-container", text: "IMG" });
 		const info = card.createDiv({ cls: "card-info" });
-		info.createDiv({ cls: "card-title", text: "미리보기 제목" });
-		info.createEl("p", { cls: "card-desc", text: "이곳에 스타일이 즉시 반영됩니다." });
+		info.createDiv({ cls: "card-title", text: t("미리보기 제목", "Preview title") });
+		info.createEl("p", { cls: "card-desc", text: t("이곳에 스타일이 즉시 반영됩니다.", "Your changes appear here.") });
 		const setRatio = (ratio: number) => {
 			image.style.flex = `${ratio} 0 0`;
 			info.style.flex = `${100 - ratio} 0 0`;
 		};
 		setRatio(60);
-		new Setting(left).setName("이미지 표시").addToggle(toggle => toggle.setValue(true).onChange(show => {
+		new Setting(left).setName(t("이미지 표시", "Show image")).addToggle(toggle => toggle.setValue(true).onChange(show => {
 			image.toggle(show);
 		}));
-		const ratio = new Setting(left).setName("이미지 비율 (60%)");
+		const ratio = new Setting(left).setName(t("이미지 비율 (60%)", "Image size (60%)"));
 		ratio.addSlider(slider => slider.setLimits(0, 100, 5).setValue(60).onChange(value => {
-			ratio.setName(`이미지 비율 (${value}%)`);
+			ratio.setName(t(`이미지 비율 (${value}%)`, `Image size (${value}%)`));
 			setRatio(value);
 		}));
 
 		const right = grid.createDiv({ cls: "wb-style-controls" });
-		new Setting(right).setName("스타일 ID").addText(input => input.setValue(this.styleId).onChange(value => {
+		new Setting(right).setName(t("스타일 ID", "Style ID")).addText(input => input.setValue(this.styleId).onChange(value => {
 			this.styleId = value.trim();
 		}));
 		const palette = right.createDiv({ cls: "wb-palette" });
 		for (const [name, color] of Object.entries({ Accent: "var(--interactive-accent)", ...this.palettes })) {
-			const button = palette.createEl("button", { text: name, title: `${color} 복사` });
+			const button = palette.createEl("button", { text: name, title: t(`${color} 복사`, `Copy ${color}`) });
 			button.createSpan().style.backgroundColor = color;
 			button.onclick = () => {
 				void navigator.clipboard.writeText(color).then(
-					() => new Notice(`색상 복사 완료: ${color}`),
-					() => new Notice("클립보드에 복사할 수 없습니다.")
+					() => new Notice(t("색상을 복사했습니다.", "Color copied.")),
+					() => new Notice(t("클립보드에 복사할 수 없습니다.", "Unable to copy."))
 				);
 			};
 		}
@@ -57,10 +58,10 @@ export class CSSEditModal extends Modal {
 		update(this.initialCSS);
 
 		new Setting(this.contentEl)
-			.addButton(btn => btn.setButtonText("취소").onClick(() => this.close()))
-			.addButton(btn => btn.setButtonText("저장").setCta().onClick(async () => {
-				if (!this.styleId || /\s/.test(this.styleId)) {
-					new Notice("공백 없이 스타일 ID를 입력하세요.");
+			.addButton(btn => btn.setButtonText(t("취소", "Cancel")).onClick(() => this.close()))
+			.addButton(btn => btn.setButtonText(t("저장", "Save")).setCta().onClick(async () => {
+				if (!this.styleId || /[\s|`]/.test(this.styleId) || this.styleId.includes("${")) {
+					new Notice(t("공백과 구분 기호 없이 스타일 ID를 입력하세요.", "Enter a style ID without spaces or pipes."));
 					return;
 				}
 				if (await this.onSave(this.styleId, editor.getValue())) this.close();

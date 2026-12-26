@@ -1,3 +1,5 @@
+import { applyCardDesign, cardDesign, initialDesign, type CardDesign } from "../designs";
+import { designBar } from "./design-bar";
 import { Component, Editor, MarkdownFileInfo, Modal, Notice, setIcon } from "obsidian";
 import type WithButtonsPlugin from "../main";
 import { CardBlockRenderer } from "../card-renderer";
@@ -24,6 +26,9 @@ export class CardBuilder extends Modal {
 	private readonly ui = new Component();
 	private controls?: Controls;
 	private preview?: CardBlockRenderer;
+	private layout?: Controls;
+	private layoutEl!: HTMLElement;
+	private pattern?: CardDesign;
 
 	private stage!: HTMLElement;
 	private form!: HTMLElement;
@@ -45,6 +50,11 @@ export class CardBuilder extends Modal {
 
 	onOpen() {
 		this.ui.load();
+		const design = initialDesign("card", this.plugin.settings);
+		if (!this.edit.editing && design.kind === "card") {
+			applyCardDesign(this.draft, design);
+			if (this.plugin.settings.defaults.card.startsWith("saved:")) this.pattern = design;
+		}
 		this.modalEl.addClass("ac-builder");
 		setIcon(this.titleEl.createSpan(), "panels-top-left");
 		this.titleEl.createSpan({ text: this.edit.editing ? t("카드 편집", "Edit cards") : t("카드 만들기", "Create cards") });
@@ -59,7 +69,8 @@ export class CardBuilder extends Modal {
 		}
 		const add = button(top, t("카드 추가", "Add card"), "plus", true);
 		this.ui.registerDomEvent(add, "click", () => {
-			this.draft.cards.push(newCard());
+			const colors = this.pattern?.colors;
+			this.draft.cards.push({ ...newCard(), ...(colors && colors[this.draft.cards.length % colors.length]) });
 			this.select(this.draft.cards.length - 1);
 		});
 		this.stage = left.createDiv({ cls: "ac-stage" });
@@ -73,8 +84,15 @@ export class CardBuilder extends Modal {
 				(e.target as HTMLElement).click();
 			}
 		});
-		const layout = this.ui.addChild(new Controls(this.app, () => this.refresh(), () => this.select(this.current)));
-		layout.layout(left, this.draft, Object.keys(this.plugin.settings.customStyles));
+		designBar(this.plugin, this.ui, left, () => cardDesign(this.draft), saved => {
+			if (saved.kind !== "card") return;
+			this.pattern = saved;
+			applyCardDesign(this.draft, saved);
+			this.drawLayout();
+			this.select(this.current, false);
+		});
+		this.layoutEl = left.createDiv({ cls: "ac-grid-controls" });
+		this.drawLayout();
 
 		const right = content.createDiv({ cls: "ac-right" });
 		const header = right.createDiv({ cls: "ac-row ac-header" });
@@ -97,6 +115,13 @@ export class CardBuilder extends Modal {
 		save.addClass("mod-cta");
 		this.ui.registerDomEvent(save, "click", () => this.submit());
 		this.select(0, false);
+	}
+
+	private drawLayout() {
+		if (this.layout) this.ui.removeChild(this.layout);
+		this.layoutEl.empty();
+		this.layout = this.ui.addChild(new Controls(this.app, () => this.refresh(), () => this.select(this.current)));
+		this.layout.layout(this.layoutEl, this.draft, Object.keys(this.plugin.settings.customStyles));
 	}
 
 	private tool(parent: HTMLElement, label: string, icon: string, run: () => void) {

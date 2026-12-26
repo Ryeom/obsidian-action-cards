@@ -126,6 +126,21 @@ export class Controls extends Component {
 		});
 	}
 
+	inlineIcons(parent: HTMLElement, draft: DraftCard) {
+		const row = parent.createDiv({ cls: "ac-segments" });
+		const icon = draft.icon;
+		for (const [value, label, glyph] of [
+			["", t("자동", "Auto"), "wand-sparkles"],
+			[icon && icon !== "none" ? icon : "star", t("아이콘 선택", "Pick icon"), "shapes"],
+			["none", t("텍스트만", "Text only"), "type"]
+		] as const) {
+			const btn = button(row, label, glyph, true);
+			btn.setAttribute("aria-pressed", String(icon === value));
+			this.registerDomEvent(btn, "click", () => { draft.icon = value; this.rebuild(); });
+		}
+		if (icon && icon !== "none") this.icons(parent, draft);
+	}
+
 	swatches(parent: HTMLElement, card: DraftCard) {
 		const box = field(parent, t("색상", "Colors"));
 		const row = box.createDiv({ cls: "ac-colors" });

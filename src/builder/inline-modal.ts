@@ -1,17 +1,15 @@
+import { applyInlineDesign, initialDesign, inlineDesign } from "../designs";
+import { designBar } from "./design-bar";
 import { Component, Editor, MarkdownFileInfo, Modal, Notice, setIcon } from "obsidian";
 import type WithButtonsPlugin from "../main";
 import { drawInline } from "../inline-button";
+import { names } from "./preset-picker";
 import { inlinePresets, InlinePreset, parseInline } from "../syntax";
 import { button, Controls } from "./form";
 import { inlineContent, inlineMarkdown, prepareInlineEdit, validateInline } from "./inline-model";
 import { messages, t } from "./labels";
 
 type Edit = NonNullable<ReturnType<typeof prepareInlineEdit>>;
-
-const names: Record<InlinePreset, string> = {
-	classic: t("기본", "Classic"), pill: t("캡슐", "Pill"), outline: t("테두리", "Outline"),
-	link: t("링크", "Link"), marker: t("형광펜", "Marker"), key: t("키캡", "Keycap")
-};
 
 export function openInlineBuilder(plugin: WithButtonsPlugin, editor: Editor, ctx: MarkdownFileInfo) {
 	const edit = prepareInlineEdit(editor);
@@ -43,6 +41,8 @@ export class InlineBuilder extends Modal {
 
 	onOpen() {
 		this.ui.load();
+		const design = initialDesign("inline", this.plugin.settings);
+		if (!this.edit.editing && design.kind === "inline") applyInlineDesign(this.edit.draft, design);
 		this.modalEl.addClass("ac-builder", "ac-inline-builder");
 		setIcon(this.titleEl.createSpan(), "mouse-pointer-click");
 		this.titleEl.createSpan({ text: this.edit.editing ? t("인라인 버튼 편집", "Edit inline button") :
@@ -56,6 +56,11 @@ export class InlineBuilder extends Modal {
 			this.ui.registerDomEvent(tab, "click", () => { this.code = code; this.refresh(); });
 		}
 		this.stage = left.createDiv({ cls: "ac-stage" });
+		designBar(this.plugin, this.ui, left, () => inlineDesign(this.edit.draft), saved => {
+			if (saved.kind !== "inline") return;
+			applyInlineDesign(this.edit.draft, saved);
+			this.redraw();
+		});
 		const group = left.createDiv({ cls: "ac-inline-options", attr: {
 			role: "group", "aria-label": t("디자인 프리셋", "Design presets")
 		} });
@@ -86,18 +91,7 @@ export class InlineBuilder extends Modal {
 		const title = controls.input(this.form, t("버튼 이름", "Button label"), draft.title,
 			t("할 일 찾기", "Find tasks"), v => draft.title = v);
 		controls.action(this.form, draft, true);
-		const row = this.form.createDiv({ cls: "ac-segments" });
-		const icon = draft.icon;
-		for (const [value, label, glyph] of [
-			["", t("자동", "Auto"), "wand-sparkles"],
-			[icon && icon !== "none" ? icon : "star", t("아이콘 선택", "Pick icon"), "shapes"],
-			["none", t("텍스트만", "Text only"), "type"]
-		] as const) {
-			const btn = button(row, label, glyph, true);
-			btn.setAttribute("aria-pressed", String(icon === value));
-			this.ui.registerDomEvent(btn, "click", () => { draft.icon = value; this.redraw(); });
-		}
-		if (icon && icon !== "none") controls.icons(this.form, draft);
+		controls.inlineIcons(this.form, draft);
 		controls.swatches(this.form, draft);
 		this.refresh();
 		return title;

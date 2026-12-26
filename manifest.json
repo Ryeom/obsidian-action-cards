@@ -1,7 +1,7 @@
 {
 	"id": "with-buttons",
 	"name": "Action Cards",
-	"version": "1.4.0",
+	"version": "1.5.0",
 	"minAppVersion": "1.5.7",
 	"description": "Build grids of image cards and inline buttons that open notes, run commands, search your vault, and create notes from templates.",
 	"author": "Ryeom",

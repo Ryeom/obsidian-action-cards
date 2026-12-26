@@ -681,8 +681,8 @@
 }
 
 /* Inline presets share the same line box in the editor, reader, and builder. */
-.ac-inline-builder .inline-card-button,
-:is(.markdown-source-view, .markdown-rendered, .ac-inline-builder) .inline-card-button[data-preset] {
+.ac-builder .inline-card-button,
+:is(.markdown-source-view, .markdown-rendered, .ac-builder, .ac-thumbnail) .inline-card-button[data-preset] {
     max-width: 100%;
     min-width: 0;
     gap: .32em;
@@ -700,20 +700,20 @@
 .inline-card-button:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
 .inline-card-button .inline-button-icon { flex: none; }
 .inline-card-button .inline-button-text { overflow: hidden; text-overflow: ellipsis; }
-:is(.markdown-source-view, .markdown-rendered, .ac-inline-builder) .inline-card-button[data-preset="pill"] {
+:is(.markdown-source-view, .markdown-rendered, .ac-builder, .ac-thumbnail) .inline-card-button[data-preset="pill"] {
     padding-inline: .65em;
     background: var(--background-modifier-active-hover);
     color: var(--text-accent);
     border-radius: 99px;
     border-color: transparent;
 }
-:is(.markdown-source-view, .markdown-rendered, .ac-inline-builder) .inline-card-button[data-preset="outline"] {
+:is(.markdown-source-view, .markdown-rendered, .ac-builder, .ac-thumbnail) .inline-card-button[data-preset="outline"] {
     color: var(--text-accent);
     background: transparent;
     border-color: currentColor;
     border-radius: .45em;
 }
-:is(.markdown-source-view, .markdown-rendered, .ac-inline-builder) .inline-card-button[data-preset="link"] {
+:is(.markdown-source-view, .markdown-rendered, .ac-builder, .ac-thumbnail) .inline-card-button[data-preset="link"] {
     padding-inline: 1px;
     color: var(--link-color);
     background: transparent;
@@ -724,7 +724,7 @@
     text-decoration: underline;
     text-underline-offset: .1em;
 }
-:is(.markdown-source-view, .markdown-rendered, .ac-inline-builder) .inline-card-button[data-preset="marker"] {
+:is(.markdown-source-view, .markdown-rendered, .ac-builder, .ac-thumbnail) .inline-card-button[data-preset="marker"] {
     position: relative;
     isolation: isolate;
     padding-inline: .24em;
@@ -741,7 +741,7 @@
     transform: rotate(-1deg);
     border-radius: 12% 2% 10% 3% / 40% 20% 30% 20%;
 }
-:is(.markdown-source-view, .markdown-rendered, .ac-inline-builder) .inline-card-button[data-preset="key"] {
+:is(.markdown-source-view, .markdown-rendered, .ac-builder, .ac-thumbnail) .inline-card-button[data-preset="key"] {
     background: var(--background-secondary);
     border-color: var(--background-modifier-border-hover);
     border-radius: 5px;
@@ -762,10 +762,10 @@
     overflow-wrap: anywhere;
     white-space: pre-wrap;
 }
-.ac-inline-builder .inline-card-button { cursor: inherit; pointer-events: none; }
-.ac-inline-builder .inline-button-icon svg { width: 100%; height: 100%; }
+.ac-builder .inline-card-button { cursor: inherit; pointer-events: none; }
+.ac-builder .inline-button-icon svg { width: 100%; height: 100%; }
 .ac-inline-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.ac-inline-builder .ac-inline-options button {
+.ac-builder .ac-inline-options button {
     min-width: 0;
     height: 54px;
     font-size: var(--font-ui-medium);
@@ -774,14 +774,59 @@
     box-shadow: none;
     padding: 0 4px;
 }
-.ac-inline-builder .ac-inline-options button:hover { background: var(--background-modifier-hover); }
-.ac-inline-builder .ac-inline-options button[aria-pressed=true] {
+.ac-builder .ac-inline-options button:hover { background: var(--background-modifier-hover); }
+.ac-builder .ac-inline-options button[aria-pressed=true] {
     border-color: var(--interactive-accent);
     box-shadow: 0 0 0 1px var(--interactive-accent);
 }
 @media (max-width: 810px) {
     .ac-inline-builder .ac-left { gap: 10px; }
     .ac-inline-builder .ac-stage { height: 92px; padding: 8px; }
-    .ac-inline-builder .ac-inline-options button { font-size: 13px; height: 44px; }
+    .ac-builder .ac-inline-options button { font-size: 13px; height: 44px; }
     .ac-inline-builder .ac-segments button { gap: 3px; }
+}
+
+/* Saved designs and their editor */
+.ac-grid-controls { display: flex; flex-direction: column; gap: 12px; }
+.ac-design-bar select, .ac-color-steps select { flex: 1; }
+.ac-design-bar button { height: 34px; }
+.ac-design-editor .ac-stage { align-items: center; }
+.ac-design-editor .ac-canvas .card-item { cursor: default; }
+.ac-design-editor .ac-right { gap: 12px; }
+.ac-note { font-size: var(--font-ui-small); color: var(--text-muted); line-height: 1.5; }
+.ac-new-design button { flex-direction: row-reverse; gap: 5px; }
+.ac-new-design button span { display: flex; }
+.ac-new-design button svg { width: 14px; height: 14px; }
+.ac-dots { display: flex; align-items: center; padding-inline-start: 6px; }
+.ac-dots span { width: 20px; height: 20px; margin-inline-start: -5px; border-radius: 50%; border: 2px solid var(--background-primary); }
+.ac-thumbnail { display: grid; place-items: center; width: 64px; flex: 0 0 64px; pointer-events: none; }
+.ac-thumbnail.ac-presets { grid-template-columns: 1fr; }
+.ac-thumbnail .ac-sample svg { width: 11px; height: 11px; }
+.ac-thumbnail .inline-card-button { gap: 4px; font-size: 13px; padding: 2px 5px; }
+.ac-thumbnail .inline-button-icon { width: 12px; height: 12px; }
+.ac-thumbnail + .setting-item-info { min-width: 0; overflow-wrap: anywhere; }
+.ac-thumbnail ~ .setting-item-control select { max-width: min(210px, 30vw); }
+.ac-library-row .setting-item-control { gap: 8px; }
+.ac-palette-dialog .setting-item-info { display: none; }
+.ac-palette-dialog .setting-item-control input[type="text"] { flex: 1; }
+@media (max-width: 600px) {
+    .ac-thumbnail { display: none; }
+    .ac-new-design.setting-item { flex-wrap: wrap; }
+    .ac-new-design .setting-item-info { flex-basis: 100%; }
+    .ac-dots span { width: 17px; height: 17px; }
+}
+/* Obsidian stacks setting rows inside narrow desktop panes too. */
+.setting-item.ac-design-setting {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+}
+.ac-design-setting .setting-item-info { padding: 0; }
+.ac-design-setting .setting-item-control { min-width: 0; padding: 0; }
+@media (max-width: 800px) {
+    .setting-item.ac-design-setting { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .ac-design-setting .ac-thumbnail { display: none; }
+    .ac-design-setting .setting-item-control select { max-width: 155px; }
+    .ac-library-row .ac-dots { display: none; }
 }
