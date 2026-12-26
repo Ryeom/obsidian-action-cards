@@ -8,9 +8,9 @@ Build dashboards and inline buttons in Obsidian. Preview each shortcut as you ed
 
 ## Install or update manually
 
-Action Cards 2.0.0 requires Obsidian 1.5.7 or later. If you have **With Buttons** or an earlier build of Action Cards in a `with-buttons` folder, [migrate your installation first](#migrate-from-with-buttons).
+Action Cards requires Obsidian 1.5.7 or later. If you have **With Buttons** or an earlier build of Action Cards in a `with-buttons` folder, [migrate your installation first](#migrate-from-with-buttons).
 
-1. [Build from source](#develop) or download a [GitHub release](https://github.com/Ryeom/obsidian-action-cards/releases) of 2.0.0 or later when available.
+1. Download the three files from the [latest GitHub release](https://github.com/Ryeom/obsidian-action-cards/releases/latest) or [build from source](#develop).
 2. Copy `main.js`, `manifest.json` and `styles.css` from the same build into `<vault>/.obsidian/plugins/action-cards/`. Keep your existing `data.json` when upgrading.
 3. Reload Obsidian and enable **Action Cards** under **Settings → Community plugins**.
 

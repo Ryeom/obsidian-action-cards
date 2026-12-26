@@ -7,6 +7,16 @@ const jiti = createJiti(import.meta.url);
 const { readDraft, serialize, validate } = await jiti.import("../src/builder/model.ts");
 const { readInline, inlineContent, validateInline } = await jiti.import("../src/builder/inline-model.ts");
 
+test("the release version and minimum Obsidian version agree across metadata files", () => {
+	const read = path => JSON.parse(readFileSync(new URL("../" + path, import.meta.url), "utf8"));
+	const manifest = read("manifest.json");
+	const lock = read("package-lock.json");
+	for (const pkg of [read("package.json"), lock, lock.packages[""]]) {
+		assert.equal(pkg.version, manifest.version);
+	}
+	assert.equal(read("versions.json")[manifest.version], manifest.minAppVersion);
+});
+
 test("both installation guides use the stable Action Cards plugin ID", () => {
 	const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
 	assert.equal(manifest.id, "action-cards");

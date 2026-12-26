@@ -1,7 +1,7 @@
 {
 	"id": "action-cards",
 	"name": "Action Cards",
-	"version": "2.0.0",
+	"version": "2.0.1",
 	"minAppVersion": "1.5.7",
 	"description": "Build dashboards and inline buttons in Markdown with live previews and reusable design presets.",
 	"author": "Ryeom",

@@ -8,9 +8,9 @@
 
 ## 설치 및 업데이트
 
-Action Cards 2.0.0은 Obsidian 1.5.7 이상에서 동작합니다. **With Buttons**나 이전 버전의 Action Cards를 `with-buttons` 폴더에 설치했다면 [먼저 기존 설정을 옮겨 주세요](#기존-설정-옮기기).
+Action Cards는 Obsidian 1.5.7 이상에서 동작합니다. **With Buttons**나 이전 버전의 Action Cards를 `with-buttons` 폴더에 설치했다면 [먼저 기존 설정을 옮겨 주세요](#기존-설정-옮기기).
 
-1. [소스에서 빌드](../README.md#develop)하세요. [GitHub 릴리스](https://github.com/Ryeom/obsidian-action-cards/releases)에 2.0.0 이상이 올라오면 해당 버전을 받아도 됩니다.
+1. [최신 GitHub 릴리스](https://github.com/Ryeom/obsidian-action-cards/releases/latest)에서 아래 세 파일을 받거나 [소스에서 빌드](../README.md#develop)하세요.
 2. 같은 버전의 `main.js`, `manifest.json`, `styles.css`를 보관함의 `.obsidian/plugins/action-cards/`에 넣으세요. 업데이트할 때는 기존 `data.json`을 유지하세요.
 3. Obsidian을 다시 불러오고 **설정 → 커뮤니티 플러그인 → Action Cards**를 켜세요.
 
