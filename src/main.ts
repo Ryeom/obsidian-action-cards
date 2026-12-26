@@ -1,3 +1,4 @@
+import { InlineBuilder, openInlineBuilder } from "./builder/inline-modal";
 import { CardBuilder, openBuilder } from "./builder/modal";
 import { t } from "./builder/labels";
 import { Plugin } from "obsidian";
@@ -11,7 +12,7 @@ import { livePreview } from "./live-preview";
 
 export default class WithButtonsPlugin extends Plugin {
 	settings: WithButtonsSettings;
-	builder?: CardBuilder;
+	builder?: CardBuilder | InlineBuilder;
 	cancelFallback?: () => void;
 	readonly renderers = new Set<CardBlockRenderer | InlineButtonChild>();
 	private renderTimer?: number;
@@ -61,9 +62,18 @@ export default class WithButtonsPlugin extends Plugin {
 			icon: "panels-top-left",
 			editorCallback: (editor, ctx) => openBuilder(this, editor, ctx)
 		});
+		const inlineName = t("인라인 버튼 만들기 또는 편집", "Create or edit inline button");
+		this.addCommand({
+			id: "open-inline-builder",
+			name: inlineName,
+			icon: "mouse-pointer-click",
+			editorCallback: (editor, ctx) => openInlineBuilder(this, editor, ctx)
+		});
 		this.registerEvent(this.app.workspace.on("editor-menu", (menu, editor, ctx) => {
 			menu.addItem(item => item.setTitle(builderName).setIcon("panels-top-left")
 				.onClick(() => openBuilder(this, editor, ctx)));
+			menu.addItem(item => item.setTitle(inlineName).setIcon("mouse-pointer-click")
+				.onClick(() => openInlineBuilder(this, editor, ctx)));
 		}));
 		this.addCommand({
 			id: "insert-card-block",

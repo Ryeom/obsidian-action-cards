@@ -62,11 +62,21 @@ export function parsePicture(value: string) {
 	return { path: path.trim(), only: path !== value };
 }
 
+export const inlinePresets = ["classic", "pill", "outline", "link", "marker", "key"] as const;
+export type InlinePreset = typeof inlinePresets[number];
+
 export function parseInline(content: string) {
 	// Keep JavaScript's logical OR intact in labels, expressions and scripts.
 	const [type = "", label = "", value, ...options] = splitFields(content);
 	const mobile = type === "url" && /^[a-z][a-z\d+.-]*:/i.test(options[0] ?? "") ? options.shift() : undefined;
-	return { type, label, value: value || label, mobile, color: options[0], background: options[1] };
+	// Keep positional colors and the mobile URL compatible with older notes.
+	const colors = options.filter(field => !/^(preset|icon|extra)=/.test(field));
+	const option = (name: string) => options.find(field => field.startsWith(name + "="))?.slice(name.length + 1);
+	const requested = option("preset");
+	const preset = inlinePresets.find(id => id === requested) ?? "classic";
+	const extra = type === "toggle" || type === "create" ? option("extra") : undefined;
+	return { type, label, value: value || label, mobile, color: colors[0], background: colors[1],
+		preset, icon: option("icon"), extra };
 }
 
 export function splitFields(content: string) {

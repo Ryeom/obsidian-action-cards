@@ -41,7 +41,7 @@ export class Controls extends Component {
 		this.registerDomEvent(el, "change", () => { update(el.value as T); this.change(); });
 	}
 
-	private input(parent: HTMLElement, name: string, value: string, placeholder: string,
+	input(parent: HTMLElement, name: string, value: string, placeholder: string,
 		update: (v: string) => void, picker?: "note" | "command") {
 		const row = field(parent, name).createDiv({ cls: "ac-row" });
 		const el = row.createEl("input", { type: "text", placeholder, value, attr: { "aria-label": name } });
@@ -56,8 +56,15 @@ export class Controls extends Component {
 	card(parent: HTMLElement, card: DraftCard) {
 		const title = this.input(parent, t("제목", "Title"), card.title, t("카드 제목", "Card title"), v => card.title = v);
 		this.input(parent, t("설명", "Description"), card.desc, t("선택 사항", "Optional"), v => card.desc = v);
+		this.action(parent, card);
+		this.visual(parent, card);
+		this.swatches(parent, card);
+		return title;
+	}
+
+	action(parent: HTMLElement, card: DraftCard, inline = false) {
 		const row = parent.createDiv({ cls: "ac-action" });
-		this.select(row, t("클릭 동작", "On click"), actions, card.action, action => {
+		this.select(row, t("클릭 동작", "On click"), inline ? actions.filter(a => a !== "none") : actions, card.action, action => {
 			card.action = action;
 			card.value = card.extra = "";
 			this.rebuild();
@@ -78,9 +85,6 @@ export class Controls extends Component {
 		if (card.action === "url") this.input(parent, t("모바일 앱 주소", "Mobile app URL"), card.extra, "calendar://", v => card.extra = v);
 		if (card.action === "create") this.input(parent, t("태그 또는 JSON 속성", "Tags or JSON properties"), card.extra, "work, daily", v => card.extra = v);
 		if (card.action === "toggle") this.input(parent, t("대상 노트", "Target note"), card.extra, t("현재 노트", "Current note"), v => card.extra = v, "note");
-		this.visual(parent, card);
-		this.swatches(parent, card);
-		return title;
 	}
 
 	private visual(parent: HTMLElement, card: DraftCard) {
@@ -95,17 +99,7 @@ export class Controls extends Component {
 			});
 		}
 		if (card.visual === "icon") {
-			const icons = parent.createDiv({ cls: "ac-icons" });
-			const list = ["list-checks", "file-text", "calendar", "folder", "star", "bookmark", "zap"];
-			if (!list.includes(card.icon)) list[0] = card.icon;
-			for (const icon of list) {
-				const btn = button(icons, icon, icon);
-				btn.setAttribute("aria-pressed", String(card.icon === icon));
-				this.registerDomEvent(btn, "click", () => { card.icon = icon; this.rebuild(); });
-			}
-			this.registerDomEvent(button(icons, t("아이콘 검색", "Find an icon"), "search"), "click", () => {
-				this.pick("icon", value => card.icon = value);
-			});
+			this.icons(parent, card);
 		} else if (card.visual === "image") {
 			const image = button(parent, card.image || t("보관함에서 이미지 선택", "Choose a vault image"), "image-plus", true);
 			image.addClass("ac-image");
@@ -118,7 +112,21 @@ export class Controls extends Component {
 		}
 	}
 
-	private swatches(parent: HTMLElement, card: DraftCard) {
+	icons(parent: HTMLElement, card: DraftCard) {
+		const icons = parent.createDiv({ cls: "ac-icons" });
+		const list = ["list-checks", "file-text", "calendar", "folder", "star", "bookmark", "zap"];
+		if (!list.includes(card.icon)) list[0] = card.icon;
+		for (const icon of list) {
+			const btn = button(icons, icon, icon);
+			btn.setAttribute("aria-pressed", String(card.icon === icon));
+			this.registerDomEvent(btn, "click", () => { card.icon = icon; this.rebuild(); });
+		}
+		this.registerDomEvent(button(icons, t("아이콘 검색", "Find an icon"), "search"), "click", () => {
+			this.pick("icon", value => card.icon = value);
+		});
+	}
+
+	swatches(parent: HTMLElement, card: DraftCard) {
 		const box = field(parent, t("색상", "Colors"));
 		const row = box.createDiv({ cls: "ac-colors" });
 		for (const [bg, fg] of colors) {

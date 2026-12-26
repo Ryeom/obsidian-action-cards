@@ -33,6 +33,21 @@ Choose a preset below the preview to restyle the entire grid. You can also add `
 
 프리셋은 블록 전체에 적용됩니다. 전환해도 카드별 동작과 지정한 색은 저장됩니다. 미니멀, 런처, 리스트는 아이콘에 지정 색을 사용하고 커버는 사진 위에 흰 글씨를 사용합니다. 런처, 리스트, 커버는 배치와 이미지 비율이 고정되며 리스트는 높이도 고정됩니다. 기본으로 돌아가면 이전 배치 설정이 다시 적용됩니다.
 
+## 인라인 버튼 생성기
+
+Select a phrase and run **Action Cards → Create or edit inline button**. Choose an action, icon, color, and preset. Place the cursor inside the button’s Markdown and run the same command to edit it.
+
+![인라인 버튼 생성기에서 문장 안의 버튼과 디자인 여섯 가지를 미리 보는 모습](./docs/inline-builder.png)
+
+1. 본문에서 한 줄 안의 문구를 선택하거나 삽입할 위치에 커서를 놓으세요. **명령 팔레트 → Action Cards → 인라인 버튼 만들기 또는 편집**을 실행하세요. 편집 영역의 우클릭 메뉴에서도 열 수 있습니다.
+2. **버튼 이름**과 **클릭 동작**을 지정하세요. 선택한 문구는 이름과 첫 검색어에 들어갑니다. **자동**은 동작에 맞는 아이콘을 표시합니다. **아이콘 선택**으로 바꾸거나 **텍스트만**으로 숨길 수 있습니다.
+3. **미리보기**에서 주변 문장과 함께 디자인을 확인하고 **버튼 삽입**을 선택하세요. 미리보기에서는 동작을 실행하지 않습니다. 라이브 프리뷰에서 커서를 버튼 밖으로 옮기면 실제 버튼이 나타납니다.
+4. 다시 편집하려면 백틱 사이에 커서를 두고 같은 명령을 실행하세요. JavaScript, 동적 표현식, 생성기가 지원하지 않는 옵션은 원문에서 편집하세요.
+
+![노트 본문 안에 배치한 인라인 버튼 여섯 가지](./docs/inline-presets.png)
+
+새 버튼은 캡슐로 시작합니다. 기존 버튼은 기본 디자인을 유지합니다. 본문에는 **링크**와 **형광펜**, 바로가기에는 **캡슐**과 **테두리**, 명령 실행이나 속성 전환에는 **키캡**을 추천합니다.
+
 ## 설치 및 업데이트
 
 1.2.0부터 기존 **With Buttons**의 표시 이름이 **Action Cards**로 바뀌었습니다. 설치 폴더 이름과 플러그인 ID는 `with-buttons`입니다. 기존 노트의 `card-buttons` 블록과 인라인 문법은 그대로 사용할 수 있습니다.
@@ -97,11 +112,21 @@ action: command | graph:open
 
 ### 2. 인라인 액션 버튼 (Inline Buttons)
 
-텍스트 본문 내에서 `[!타입 | 라벨 | 값 | 아이콘색 | 배경색!]` 문법을 사용합니다.
+아래 예시처럼 백틱 안에 동작, 이름, 값을 적으세요. 색상과 디자인 옵션은 생략할 수 있습니다.
 
-* 기본형: ``[!copy|이메일 복사|master@world.com!]`` (라벨과 실행값 분리)
-* 디자인 커스텀: ``[!url|네이버|naver.com|#ffffff|#03C75A!]`` (아이콘/글자색 및 배경색 지정)
-* 아이콘 직접 지정: 타입 부분에 `github` 등 Lucide 아이콘 이름을 직접 입력할 수 있습니다.
+```markdown
+`[!copy|이메일 복사|master@world.com!]`
+`[!open|지난 기록|Sample.md|preset=pill|icon=calendar!]`
+`[!search|미완료 작업|#todo|preset=outline!]`
+`[!url|프로젝트 페이지|example.org|preset=link|icon=none!]`
+`[!search|중요 메모|#star|#824207|#fff0cf|preset=marker|icon=star!]`
+`[!toggle|완료|done|preset=key|extra=Tasks.md!]`
+```
+
+* `preset`에는 기본 `classic`, 캡슐 `pill`, 테두리 `outline`, 링크 `link`, 형광펜 `marker`, 키캡 `key`를 사용할 수 있습니다.
+* `icon`에 [Lucide](https://lucide.dev/icons/) 아이콘 이름을 넣거나 `none`으로 숨기세요. 첫 칸에는 실행할 동작을 유지하세요.
+* `extra`는 `toggle`에서 대상 노트를 지정하고 `create`에서 태그나 JSON 속성을 지정합니다. 웹 주소의 모바일 스킴은 기존처럼 웹 주소 바로 뒤에 넣습니다.
+* 생성기에서는 세로줄, 백틱, 줄바꿈을 버튼 이름이나 동작 값에 넣을 수 없습니다.
 
 ---
 
@@ -246,12 +271,6 @@ action: command | graph:open
 - `.card-title`: 카드의 제목 스타일입니다. 굵기나 폰트 크기를 조절하여 시각적 위계를 세웁니다.
 
 - `.card-desc`: 옵시디언 기본 마진을 제거하여 정갈한 설명을 보여줍니다. 정보 밀도를 높여 가독성을 향상시킵니다.
-
-### inline code 아이콘
-
-인라인 버튼의 첫 번째 칸(type)은 액션 타입뿐만 아니라, Lucide 아이콘 이름을 직접 입력하여 아이콘을 바꿀 수 있는 이중적인 기능을 수행합니다. 
-https://lucide.dev/
-
 
 ## example code
 

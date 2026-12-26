@@ -124,3 +124,76 @@ test("the builder protects YAML, other code blocks and concurrent changes", () =
 	assert.equal(edit.apply(), false);
 	assert.equal(editor.getValue(), "After");
 });
+
+const { inlinePresets, parseInline } = await jiti.import("../src/syntax.ts");
+const { inlineContent, newInline, prepareInlineEdit, readInline, validateInline } =
+	await jiti.import("../src/builder/inline-model.ts");
+
+test("every inline preset keeps color, icon, action and optional fields on re-edit", () => {
+	for (const preset of inlinePresets) {
+		for (const [action, value, extra] of [
+			["open", "One note.md", ""], ["command", "graph:open", ""],
+			["url", "example.com", "calendar://"], ["search", "#todo", ""],
+			["create", "Template.md", '{"tags":["today"]}'], ["copy", "preset=marker", ""],
+			["toggle", "done", "Target.md"]
+		]) {
+			const draft = { ...newInline("Test"), preset, action, value, extra,
+				color: "#222222", textColor: "#ffffff", icon: "calendar" };
+			assert.equal(validateInline(draft), undefined);
+			const source = inlineContent(draft);
+			assert.deepEqual(readInline(source), draft);
+			const parsed = parseInline(source);
+			assert.equal(parsed.mobile ?? parsed.extra ?? "", extra);
+			assert.equal(parsed.preset, preset);
+			assert.equal(parsed.value, value);
+		}
+	}
+});
+
+test("legacy label shorthand, mobile URLs and blank color slots remain editable", () => {
+	assert.equal(readInline("copy | Hello").value, "Hello");
+	assert.equal(readInline("url|Calendar|example.org|calendar://|white|#333").extra, "calendar://");
+	assert.equal(inlineContent(readInline("copy|Label|text||red")), "copy|Label|text||red");
+	assert.equal(readInline("copy|Label|value|icon=none").icon, "none");
+	assert.equal(parseInline("search|Find|#todo|preset=unknown").preset, "classic");
+});
+
+test("inline editor preserves the sentence and only updates the chosen button", () => {
+	const editor = editorAt("A Find me here. `[!copy|B|B!]`", 0, 1);
+	const cursor = editor.getCursor;
+	editor.getCursor = side => side === "to" ? { line: 0, ch: 10 } : cursor();
+	const insert = prepareInlineEdit(editor);
+	assert.equal(insert.draft.title, "Find me");
+	assert.ok(insert.apply());
+	assert.equal(editor.getValue(), "A `[!search|Find me|Find me|preset=pill!]` here. `[!copy|B|B!]`");
+	editor.getCursor = cursor;
+	editor.setCursor({ line: 0, ch: 7 });
+	const edit = prepareInlineEdit(editor);
+	assert.equal(edit.editing, true);
+	edit.draft.preset = "key";
+	assert.ok(edit.apply());
+	assert.equal(editor.getValue(), "A `[!search|Find me|Find me|preset=key!]` here. `[!copy|B|B!]`");
+});
+
+test("inline builder protects other code, manual scripts and unknown options", () => {
+	for (const text of ["`code`", "`[!js|Run|run()!]`", "`[!open|${app.test}|Home!]`",
+		"`[!copy|A|B|preset=future!]`", "`[!copy|A|B|red|white|unknown!]`"]) {
+		assert.equal(prepareInlineEdit(editorAt(text, 0, 2)), undefined);
+	}
+	assert.equal(prepareInlineEdit(editorAt("---\ntitle: Draft\n---\nHello", 1)), undefined);
+	assert.equal(prepareInlineEdit(editorAt("```ts\nhello\n```", 1)), undefined);
+	const editor = editorAt("Hello", 0, 3);
+	const edit = prepareInlineEdit(editor);
+	edit.draft.title = "Find";
+	editor.setCursor({ line: 0, ch: 0 });
+	editor.replaceRange("Changed", editor.getCursor(), editor.getCursor());
+	assert.equal(edit.apply(), false);
+});
+
+test("inline validation rejects syntax delimiters and expressions", () => {
+	const draft = newInline("Search");
+	for (const patch of [{ title: "A|B" }, { value: "a`b" }, { title: "${app.test}" },
+		{ action: "toggle", extra: "a|b" }, { action: "url", value: "javascript:alert(1)" }]) {
+		assert.ok(validateInline({ ...draft, ...patch }));
+	}
+});

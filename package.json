@@ -1,6 +1,6 @@
 {
 	"name": "with-buttons",
-	"version": "1.3.0",
+	"version": "1.4.0",
 	"description": "Build grids of image cards and inline buttons that open notes, run commands, search your vault, and create notes from templates.",
 	"main": "main.js",
 	"type": "module",

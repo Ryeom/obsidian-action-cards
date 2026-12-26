@@ -1,13 +1,11 @@
 import { Editor, getFrontMatterInfo } from "obsidian";
 import { markdown, newDraft, readDraft } from "./model";
 
-// Keep a single undo step and preserve text on either side of an insertion.
-export function prepareEdit(editor: Editor) {
-	let from = editor.getCursor("from");
-	let to = editor.getCursor("to");
-	const original = editor.getValue();
+// Treat YAML as a protected fence in both builders.
+export function enclosingFence(editor: Editor, original: string) {
+	const from = editor.getCursor("from");
 	const frontmatter = getFrontMatterInfo(original);
-	if (frontmatter.exists && editor.posToOffset(from) < frontmatter.contentStart) return;
+	if (frontmatter.exists && editor.posToOffset(from) < frontmatter.contentStart) return { line: 0, marker: "---", cards: false };
 	let fence: { line: number; marker: string; cards: boolean } | undefined;
 	for (let line = 0; line <= from.line; line++) {
 		const text = editor.getLine(line);
@@ -17,6 +15,14 @@ export function prepareEdit(editor: Editor) {
 		else if (match[1].startsWith(fence.marker) && !match[2]?.trim() && line !== from.line) fence = undefined;
 	}
 
+	return fence;
+}
+
+export function prepareEdit(editor: Editor) {
+	let from = editor.getCursor("from");
+	let to = editor.getCursor("to");
+	const original = editor.getValue();
+	const fence = enclosingFence(editor, original);
 	const editing = !!fence;
 	let draft;
 	if (fence) {
