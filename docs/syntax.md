@@ -80,7 +80,7 @@ These examples go after `action:` in a card. Inline buttons use the same action 
 | Website | `url \| https://example.org` | Open a web address. You can append a mobile app URL. |
 | Command | `command \| graph:open` | Run a command by ID if available. |
 | Create | `create \| Templates/Daily.md \| work, daily` | Copy a template to a new note in the vault root and replace its tags. |
-| Toggle | `toggle \| done` | Flip a boolean property in the source note. Append a path to target another note. |
+| Toggle | `toggle \| done` | Flip a checkbox in the source note. Missing or empty properties become checked. Existing text, lists and numbers are preserved. Append a path to target another note. |
 
 The optional final field of `create` can also be a JSON object, for example `{"status":"draft"}`. Specified properties overwrite matching keys. Rewriting the new note's YAML can change formatting and remove comments. The original template is left intact.
 

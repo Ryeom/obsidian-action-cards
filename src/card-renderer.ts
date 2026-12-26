@@ -1,6 +1,6 @@
 import { columnCount, fixedLayout } from "./presets";
 import { MarkdownRenderChild, setIcon } from "obsidian";
-import { displayColor, displayText, noteData, visibleWhen, type NoteData } from "./fields";
+import { displayColor, displayText, noteData, sourceNote, visibleWhen, type NoteData } from "./fields";
 import { blockedAction } from "./action-policy";
 import { markDisabled } from "./disabled-button";
 import { applyStyle } from "./card-style";
@@ -14,9 +14,13 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 	private readonly block = parseCardBlock(this.source);
 	readonly hasDynamicText = this.source.includes("${");
 
-	constructor(el: HTMLElement, private source: string, private plugin: WithButtonsPlugin, readonly path: string, private preview = false) {
+	constructor(el: HTMLElement, private source: string, private plugin: WithButtonsPlugin, path: string, private preview = false) {
 		super(el);
+		this.sourceFile = sourceNote(plugin.app, path);
 	}
+
+	private readonly sourceFile: { path: string };
+	get path() { return this.sourceFile.path; }
 
 	onload() {
 		if (this.preview) { this.render(); return; }
@@ -56,7 +60,8 @@ export class CardBlockRenderer extends MarkdownRenderChild {
 		if (descSize) container.style.setProperty("--desc-size", descSize);
 		if (horizontal && !fixedLayout(preset)) container.dataset.direction = "horizontal";
 
-		const css = styles.map(id => this.plugin.settings.customStyles[id]).filter(Boolean).join("\n");
+		const custom = this.plugin.settings.customStyles;
+		const css = styles.filter(id => Object.prototype.hasOwnProperty.call(custom, id)).map(id => custom[id]).join("\n");
 		if (css) this.removeStyle = applyStyle(container, css);
 
 		const note = this.hasDynamicText ? noteData(this.plugin.app, this.path) : { path: this.path };

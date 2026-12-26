@@ -1,19 +1,21 @@
 import type { TransferModal } from "./transfer/modal";
-import { readLibrary, type Library } from "./designs";
+import { SettingsStore, type SettingsChange, type WithButtonsSettings } from "./settings-store";
 import { DesignEditor } from "./builder/design-editor";
 import { InlineBuilder, openInlineBuilder } from "./builder/inline-modal";
 import { CardBuilder, openBuilder } from "./builder/modal";
 import { strings } from "./i18n";
 import { Plugin } from "obsidian";
-import { DEFAULT_SETTINGS, WithButtonsSettings, WithButtonsSettingTab } from "./settings";
+import { WithButtonsSettingTab } from "./settings";
 import FileSuggest from "./file-suggest";
 import ActionSuggest from "./action-suggest";
 import SettingSuggest from "./setting-suggest";
+import { isInlineAction } from "./action-policy";
 import { InlineButtonChild } from "./inline-button";
 import { CardBlockRenderer } from "./card-renderer";
 import { livePreview } from "./live-preview";
 
 export default class WithButtonsPlugin extends Plugin {
+	private store: SettingsStore;
 	settings: WithButtonsSettings;
 	designer?: DesignEditor;
 	transfer?: TransferModal;
@@ -27,11 +29,8 @@ export default class WithButtonsPlugin extends Plugin {
 
 	async onload() {
 		const saved = await this.loadData() as Partial<WithButtonsSettings> | null;
-		this.settings = {
-			...readLibrary(saved),
-			customStyles: { ...saved?.customStyles },
-			palettes: { ...(saved?.palettes ?? DEFAULT_SETTINGS.palettes) },
-		};
+		this.store = new SettingsStore(saved, data => this.saveData(data));
+		this.settings = this.store.current;
 		this.registerEditorSuggest(new FileSuggest(this.app));
 		this.registerEditorSuggest(new ActionSuggest(this.app));
 		this.registerEditorSuggest(new SettingSuggest(this.app));
@@ -55,7 +54,7 @@ export default class WithButtonsPlugin extends Plugin {
 			el.querySelectorAll<HTMLElement>("code:not(.inline-card-button)").forEach(code => {
 				if (code.closest("pre")) return;
 				const match = code.textContent?.trim().match(/^\[!(.+)!\]$/);
-				if (match?.[1]) ctx.addChild(new InlineButtonChild(code, this, match[1], ctx.sourcePath));
+				if (match?.[1] && isInlineAction(match[1])) ctx.addChild(new InlineButtonChild(code, this, match[1], ctx.sourcePath));
 			});
 		});
 
@@ -102,8 +101,9 @@ export default class WithButtonsPlugin extends Plugin {
 		if (!this.renderers.size) return;
 		if (path) this.changedPaths.add(path);
 		else this.refreshAll = true;
-		window.clearTimeout(this.renderTimer);
+		if (this.renderTimer !== undefined) return;
 		this.renderTimer = window.setTimeout(() => {
+			this.renderTimer = undefined;
 			const refreshAll = this.refreshAll;
 			this.refreshAll = false;
 			const changed = this.changedPaths;
@@ -115,15 +115,10 @@ export default class WithButtonsPlugin extends Plugin {
 		}, 100);
 	}
 
-	async saveLibrary(library: Library) {
-		const next = { ...this.settings, ...library };
-		await this.saveData(next);
-		Object.assign(this.settings, library);
+	async saveSettings(change: SettingsChange) {
+		const { palettes, customStyles } = this.settings;
+		await this.store.save(change);
+		if (palettes !== this.settings.palettes || customStyles !== this.settings.customStyles) this.scheduleRender();
 		this.settingsTab?.refresh();
-	}
-
-	async saveSettings() {
-		await this.saveData(this.settings);
-		this.scheduleRender();
 	}
 }

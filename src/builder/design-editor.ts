@@ -142,24 +142,26 @@ export class DesignEditor extends Modal {
 		if (this.saving) return;
 		const design = this.grid ? cardDesign(this.grid) : inlineDesign(this.inline);
 		const name = this.name.value.trim();
-		const { designs, defaults } = this.plugin.settings;
-		const next = { designs: [...designs], defaults: { ...defaults } };
 		if (!validDesign(design)) {
 			this.error.setText(strings.presets.invalidStyle);
 			return;
 		}
-		if (!storeDesign(next, design, name, this.previous)) {
-			this.error.setText(strings.presets.uniqueName);
-			this.name.focus();
-			return;
-		}
-		if (this.makeDefault.checked) next.defaults[design.kind] = "saved:" + name;
-		else if (next.defaults[design.kind] === "saved:" + name) next.defaults[design.kind] = design.kind === "card" ? "classic" : "pill";
 		this.saving = true;
+		const makeDefault = this.makeDefault.checked;
+		const invalidName = new Error("Invalid preset name");
 		try {
-			await this.plugin.saveLibrary(next);
-		} catch {
-			this.error.setText(strings.common.saveFailed);
+			await this.plugin.saveSettings(({ designs, defaults }) => {
+				const next = { designs: [...designs], defaults: { ...defaults } };
+				if (!storeDesign(next, design, name, this.previous)) throw invalidName;
+				if (makeDefault) next.defaults[design.kind] = "saved:" + name;
+				else if (next.defaults[design.kind] === "saved:" + name) {
+					next.defaults[design.kind] = design.kind === "card" ? "classic" : "pill";
+				}
+				return next;
+			});
+		} catch (error) {
+			this.error.setText(error === invalidName ? strings.presets.uniqueName : strings.common.saveFailed);
+			if (error === invalidName) this.name.focus();
 			this.saving = false;
 			return;
 		}

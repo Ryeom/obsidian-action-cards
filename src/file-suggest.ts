@@ -1,3 +1,4 @@
+import { fileTrigger } from "./editor-context";
 import {
     App, TFile,
     Editor, EditorPosition, EditorSuggest, EditorSuggestContext, EditorSuggestTriggerInfo
@@ -7,34 +8,21 @@ export default class FileSuggest extends EditorSuggest<TFile> {
     constructor(app: App) { super(app); }
 
     onTrigger(cursor: EditorPosition, editor: Editor, file: TFile | null): EditorSuggestTriggerInfo | null {
-        const line = editor.getLine(cursor.line);
-        const sub = line.substring(0, cursor.ch);
-        const match = sub.match(/(open|create|picture)\s*[:|]\s*([^:|]*)$/);
-
-        if (match && match[2] !== undefined) {
-            return {
-                start: { line: cursor.line, ch: sub.lastIndexOf(match[2] ?? "") },
-                end: cursor,
-                query: match[2]
-            };
-        }
-        return null;
+        return fileTrigger(editor, cursor);
     }
 
     getSuggestions(context: EditorSuggestContext): TFile[] {
         const query = context.query.toLowerCase();
-        const line = context.editor.getLine(context.start.line).substring(0, context.start.ch);
-
-        if (line.includes('picture')) {
-            return this.app.vault.getFiles().filter(f =>
-                ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'].includes(f.extension.toLowerCase()) &&
-                f.path.toLowerCase().includes(query)
-            );
+        const line = context.editor.getLine(context.start.line).slice(0, context.start.ch);
+        const image = /^\s*picture\s*[:|]/.test(line);
+        const files = image ? this.app.vault.getFiles() : this.app.vault.getMarkdownFiles();
+        const matches: TFile[] = [];
+        for (const file of files) {
+            if (image && !/^(png|jpe?g|gif|svg|webp|avif|bmp)$/i.test(file.extension)) continue;
+            if (file.path.toLowerCase().includes(query)) matches.push(file);
+            if (matches.length >= 100) break;
         }
-
-        return this.app.vault.getMarkdownFiles().filter(f =>
-            f.path.toLowerCase().includes(query)
-        );
+        return matches;
     }
 
     renderSuggestion(file: TFile, el: HTMLElement): void {

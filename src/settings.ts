@@ -1,9 +1,9 @@
-import { App, Notice, PluginSettingTab, requireApiVersion, Setting, setIcon } from "obsidian";
+import { App, Notice, PluginSettingTab, Setting, setIcon } from "obsidian";
 import type WithButtonsPlugin from "./main";
 import { CSSEditModal } from "./style-editor";
 import { strings } from "./i18n";
 import { editDesign } from "./builder/design-editor";
-import { deleteDesign, initialDesign, type Design, type Kind, type Library, type SavedDesign } from "./designs";
+import { deleteDesign, initialDesign, type Design, type Kind, type SavedDesign } from "./designs";
 import { labels, names } from "./builder/preset-picker";
 import { presets } from "./presets";
 import { inlinePresets } from "./syntax";
@@ -12,17 +12,7 @@ import { openTransfer } from "./transfer/modal";
 import { confirmRemoval, editPalette } from "./settings-dialogs";
 import { markdown, newDraft } from "./builder/model";
 import { inlineMarkdown, newInline } from "./builder/inline-model";
-
-export interface WithButtonsSettings extends Library {
-	customStyles: Record<string, string>;
-	palettes: Record<string, string>;
-}
-
-export const DEFAULT_SETTINGS: WithButtonsSettings = {
-	designs: [], defaults: { card: "classic", inline: "pill" },
-	customStyles: {},
-	palettes: { Primary: "#007bff", Danger: "#dc3545", Success: "#28a745", Warning: "#ffc107" }
-};
+import { styleChange, type SettingsChange } from "./settings-store";
 
 interface Row {
 	id?: string;
@@ -45,13 +35,18 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 	constructor(app: App, public plugin: WithButtonsPlugin) { super(app, plugin); }
 
 	refresh() {
-		if (requireApiVersion("1.13.0")) this.update();
+		if ("update" in this && typeof this.update === "function") this.update();
 		else if (this.containerEl?.isConnected) this.display();
 	}
 
-	private async save() {
-		await this.plugin.saveSettings();
-		this.refresh();
+	private async save(change: SettingsChange) {
+		try {
+			await this.plugin.saveSettings(change);
+			return true;
+		} catch {
+			new Notice(strings.common.saveFailed);
+			return false;
+		}
 	}
 
 	display() {
@@ -80,7 +75,8 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 						if (entry.kind === kind) drop.addOption("saved:" + entry.name, "★ " + entry.name);
 					}
 					drop.setValue(settings.defaults[kind]).onChange(async value => {
-						await this.plugin.saveLibrary({ designs: settings.designs, defaults: { ...settings.defaults, [kind]: value } });
+						const saved = await this.save(current => ({ defaults: { ...current.defaults, [kind]: value } }));
+						if (!saved) drop.setValue(settings.defaults[kind]);
 					});
 				});
 			}
@@ -96,17 +92,17 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 			render: setting => {
 				thumbnail(setting, entry);
 				setting.settingEl.addClass("ac-library-row");
+				setting.controlEl.querySelector(".ac-dots")?.remove();
 				const dots = setting.controlEl.createDiv({ cls: "ac-dots" });
 				for (const pair of (entry.kind === "card" ? entry.colors : [entry]).slice(0, 5)) {
 					dots.createSpan().style.backgroundColor = pair.color || "var(--interactive-accent)";
 				}
 				setting.addExtraButton(btn => btn.setIcon("pencil").setTooltip(strings.presets.editPreset)
 					.onClick(() => editDesign(this.plugin, entry, entry)));
-				this.removeButton(setting, entry.name, async () => {
-					const { designs, defaults } = this.plugin.settings;
+				this.removeButton(setting, entry.name, ({ designs, defaults }) => {
 					const next = { designs: [...designs], defaults: { ...defaults } };
 					deleteDesign(next, entry);
-					await this.plugin.saveLibrary(next);
+					return next;
 				});
 			}
 		};
@@ -148,13 +144,11 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 			items: [{
 				name: strings.palette.title,
 				render: setting => {
+					setting.controlEl.querySelector(".ac-dots")?.remove();
 					const dots = setting.controlEl.createDiv({ cls: "ac-dots" });
 					for (const color of Object.values(palettes).slice(0, 6)) dots.createSpan().style.backgroundColor = color;
 					setting.addButton(btn => btn.setButtonText(strings.settings.manageColors).onClick(() =>
-						editPalette(this.app, palettes, async next => {
-							this.plugin.settings.palettes = next;
-							await this.save();
-						})));
+						editPalette(this.app, palettes, next => this.save(() => ({ palettes: next })))));
 				}
 			}, {
 				name: strings.settings.css,
@@ -165,11 +159,7 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 			}, ...Object.keys(customStyles).map((id): Row => ({
 				id: "css:" + id, name: id, render: setting => {
 					setting.addExtraButton(btn => btn.setIcon("pencil").setTooltip(strings.settings.editStyle).onClick(() => this.openStyle(id)));
-					this.removeButton(setting, id, async () => {
-						delete customStyles[id];
-						this.updateStyleReferences(id, "");
-						await this.save();
-					});
+					this.removeButton(setting, id, current => styleChange(current, id, ""));
 				}
 			}))]
 		}, {
@@ -200,25 +190,13 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 				new Notice(strings.settings.uniqueStyle);
 				return false;
 			}
-			if (id && next !== id) {
-				delete customStyles[id];
-				this.updateStyleReferences(id, next);
-			}
-			customStyles[next] = value;
-			await this.save();
-			return true;
+			return this.save(current => styleChange(current, id, next, value));
 		}).open();
 	}
 
-	private updateStyleReferences(id: string, next: string) {
-		for (const design of this.plugin.settings.designs) {
-			if (design.kind === "card") design.style = design.style.split(" ").map(key => key === id ? next : key).filter(Boolean).join(" ");
-		}
-	}
-
-	private removeButton(setting: Setting, name: string, remove: () => Promise<void>) {
+	private removeButton(setting: Setting, name: string, change: SettingsChange) {
 		setting.addExtraButton(btn => btn.setIcon("trash-2").setTooltip(strings.common.delete)
-			.onClick(() => confirmRemoval(this.app, name, remove)));
+			.onClick(() => confirmRemoval(this.app, name, () => this.save(change))));
 	}
 }
 

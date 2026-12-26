@@ -16,3 +16,6 @@ export function getFrontMatterInfo(source) {
 }
 export const requireApiVersion = () => true;
 export const getLanguage = () => "ko";
+export class EditorSuggest {
+	constructor(app) { this.app = app; }
+}

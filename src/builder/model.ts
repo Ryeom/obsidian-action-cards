@@ -1,9 +1,9 @@
-import { opensSource } from "../action-policy";
+import { actionIds, opensSource } from "../action-policy";
 import { isDisplayTemplate } from "../fields";
 import type { Preset } from "../presets";
 import { parseCardBlock, parsePicture, splitFields } from "../syntax";
 
-export const actions = ["open", "command", "url", "search", "create", "copy", "toggle", "none"] as const;
+export const actions = [...actionIds, "none"] as const;
 export type Action = typeof actions[number];
 export type Visual = "icon" | "image" | "none";
 export const ratios = ["1:1", "4:3", "16:9", "3:4", "2:1"];

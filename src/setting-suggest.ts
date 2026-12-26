@@ -1,3 +1,4 @@
+import { inSection, settingKeys } from "./editor-context";
 import { strings } from "./i18n";
 import { renderKeyword } from "./suggestion";
 import {
@@ -28,53 +29,15 @@ export default class SettingSuggest extends EditorSuggest<SettingKeyword> {
 
     onTrigger(cursor: EditorPosition, editor: Editor, file: TFile | null): EditorSuggestTriggerInfo | null {
         const line = editor.getLine(cursor.line);
-
-        if (/[:|]/.test(line)) return null;
-
-        let isInsideSetting = false;
-        for (let i = cursor.line - 1; i >= 0; i--) {
-            const l = editor.getLine(i);
-            if (l.includes("```card-buttons")) {
-                break;
-            }
-            if (/^\s*(?:```|~~~)/.test(l)) return null;
-            if (l.trim() === "[setting]") isInsideSetting = true;
-            if (l.includes("[card]")) {
-                isInsideSetting = false;
-                break;
-            }
-        }
-        if (isInsideSetting) {
-            return {
-                start: { line: cursor.line, ch: 0 },
-                end: { line: cursor.line, ch: line.length },
-                query: line.trim()
-            };
-        }
-        return null;
+        const query = line.trim().toLowerCase();
+        if (cursor.ch !== line.length || !this.allSettings.some(item => item.label.includes(query)) ||
+            !inSection(editor, cursor.line, "setting")) return null;
+        return { start: { line: cursor.line, ch: line.length - line.trimStart().length }, end: cursor, query };
     }
 
-    getSuggestions(context: EditorSuggestContext): SettingKeyword[] {
-        const { query, editor, start } = context;
-        let blockText = "";
-        for (let i = start.line; i >= 0; i--) {
-            const l = editor.getLine(i);
-            blockText = l + "\n" + blockText;
-            if (l.includes("```card-buttons")) break;
-        }
-        for (let i = start.line + 1; i < editor.lineCount(); i++) {
-            const l = editor.getLine(i);
-            if (l.includes("```")) break;
-            blockText += l + "\n";
-        }
-
-        const available = this.allSettings.filter(setting => {
-            const regex = new RegExp(`^${setting.label}\\s*:`, "m");
-            return !regex.test(blockText);
-        });
-
-        if (!query) return available;
-        return available.filter(s => s.label.toLowerCase().includes(query.toLowerCase()));
+    getSuggestions({ query, editor, start }: EditorSuggestContext): SettingKeyword[] {
+        const used = settingKeys(editor, start.line);
+        return this.allSettings.filter(item => !used.has(item.label) && item.label.includes(query));
     }
 
     renderSuggestion(item: SettingKeyword, el: HTMLElement): void {
@@ -84,8 +47,8 @@ export default class SettingSuggest extends EditorSuggest<SettingKeyword> {
     selectSuggestion(item: SettingKeyword, evt: MouseEvent | KeyboardEvent): void {
         const context = this.context;
         if (context) {
-            context.editor.replaceRange(item.value, { line: context.start.line, ch: 0 }, { line: context.start.line, ch: context.editor.getLine(context.start.line).length });
-            context.editor.setCursor({ line: context.start.line, ch: item.value.length });
+            context.editor.replaceRange(item.value, context.start, context.end);
+            context.editor.setCursor({ line: context.start.line, ch: context.start.ch + item.value.length });
         }
     }
 }

@@ -1,6 +1,6 @@
 import { setIcon, MarkdownRenderChild } from "obsidian";
 import { EditorView, WidgetType } from "@codemirror/view";
-import { displayText, displayColor, noteData } from "./fields";
+import { displayText, displayColor, noteData, sourceNote } from "./fields";
 import { blockedAction } from "./action-policy";
 import { markDisabled } from "./disabled-button";
 import { handleAction } from "./actions";
@@ -61,9 +61,13 @@ export class InlineButtonChild extends MarkdownRenderChild {
 	readonly hasDynamicText = this.content.includes("${");
 	private readonly button = parseInline(this.content);
 
-	constructor(el: HTMLElement, private plugin: WithButtonsPlugin, private content: string, readonly path: string) {
+	constructor(el: HTMLElement, private plugin: WithButtonsPlugin, private content: string, path: string) {
 		super(el);
+		this.sourceFile = sourceNote(plugin.app, path);
 	}
+
+	private readonly sourceFile: { path: string };
+	get path() { return this.sourceFile.path; }
 
 	onload() {
 		this.plugin.renderers.add(this);

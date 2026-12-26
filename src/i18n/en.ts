@@ -145,6 +145,7 @@ export const en = {
 		unsupported: "Unsupported action. Switch to Source mode and replace it with a built-in action.",
 		copied: "Copied to clipboard.",
 		search: "Enable the Search core plugin.",
+		checkbox: "Choose a checkbox property. The existing value was left unchanged.",
 		file: "Note not found.",
 		failed: "Unable to run this action.",
 		template: "Template not found.",

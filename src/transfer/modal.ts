@@ -174,7 +174,7 @@ export class TransferModal extends Modal {
 	private async commit(rows: ImportRow[], copy: boolean) {
 		const settings = this.plugin.settings;
 		if (this.mode === "import") {
-			await this.plugin.saveLibrary(mergeSelected(settings, rows));
+			await this.plugin.saveSettings(current => mergeSelected(current, rows));
 			return strings.transfer.imported(rows.length);
 		}
 		const text = exportBundle(rows.map(row => row.design), settings.palettes);

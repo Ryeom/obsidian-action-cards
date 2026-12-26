@@ -17,9 +17,9 @@
 }
 
 /* 2. 개별 카드 아이템 기본 스타일 (default: vertical) */
-.card-item.wb-red { --card-text-color: white; }
+:where(.card-buttons-container) .card-item.wb-red { --card-text-color: white; }
 
-.card-item {
+:where(.card-buttons-container) .card-item {
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -39,12 +39,12 @@
     flex-direction: row;
 }
 
-.card-item.is-clickable {
+:where(.card-buttons-container) .card-item.is-clickable {
     cursor: pointer;
 }
 
 /* 호버 시 솟아오르는 효과 */
-.card-item.is-clickable:hover {
+:where(.card-buttons-container) .card-item.is-clickable:hover {
     transform: translateY(-4px);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
     border-color: var(--interactive-accent);
@@ -52,7 +52,7 @@
 }
 
 /* 3. 이미지 영역 — vertical: height 기준, horizontal: width 기준 */
-.card-img-container {
+:where(.card-buttons-container) .card-img-container {
     background-color: var(--background-secondary);
     overflow: hidden;
     position: relative;
@@ -66,23 +66,23 @@
 }
 
 /* only-image 모드 */
-.card-img-container.is-only-image {
+:where(.card-buttons-container) .card-img-container.is-only-image {
     width: 100%;
     height: 100%;
 }
 
-.card-img {
+:where(.card-buttons-container) .card-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.card-item.is-clickable:hover .is-only-image .card-img {
+:where(.card-buttons-container) .card-item.is-clickable:hover .is-only-image .card-img {
     filter: brightness(0.85);
 }
 
 /* 이미지 오버레이 */
-.card-img-overlay {
+:where(.card-buttons-container) .card-img-overlay {
     position: absolute;
     top: 0;
     left: 0;
@@ -92,13 +92,13 @@
     pointer-events: none;
 }
 
-.is-clickable .card-img-overlay {
+:where(.card-buttons-container) .is-clickable .card-img-overlay {
     pointer-events: auto;
     cursor: pointer;
 }
 
 /* 3-1. 아이콘 영역 */
-.card-icon-container {
+:where(.card-buttons-container) .card-icon-container {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -113,14 +113,14 @@
     height: 100%;
 }
 
-.card-icon-container svg {
+:where(.card-buttons-container) .card-icon-container svg {
     width: 40%;
     height: 40%;
     color: var(--card-text-color, var(--text-muted));
 }
 
 /* 4. 정보 영역 (텍스트) */
-.card-info {
+:where(.card-buttons-container) .card-info {
     padding: 8px 10px;
     display: flex;
     flex-direction: column;
@@ -133,7 +133,7 @@
 }
 
 /* 제목 */
-.card-info .card-title {
+:where(.card-buttons-container) .card-info .card-title {
     font-weight: 700;
     font-size: var(--title-size);
     color: var(--card-text-color, var(--text-normal));
@@ -147,7 +147,7 @@
 }
 
 /* 설명 */
-.card-info .card-desc {
+:where(.card-buttons-container) .card-info .card-desc {
     font-size: var(--desc-size);
     color: var(--card-text-color, var(--text-muted));
     line-height: 1.2;
@@ -159,10 +159,10 @@
 }
 
 @container (max-height: 44px) {
-    .card-info .card-desc { -webkit-line-clamp: 1; }
+    :where(.card-buttons-container) .card-info .card-desc { -webkit-line-clamp: 1; }
 }
 @container (max-height: 31px) {
-    .card-info .card-desc { display: none; }
+    :where(.card-buttons-container) .card-info .card-desc { display: none; }
 }
 .card-buttons-container .card-item:focus-visible {
     outline: 2px solid var(--interactive-accent);
@@ -172,6 +172,8 @@
 /****************************************** inline card *******************************************/
 .inline-card-button {
     display: inline-flex;
+    max-width: 100%;
+    min-width: 0;
     align-items: center;
     margin: 0 2px;
     cursor: pointer;
@@ -211,7 +213,7 @@
 }
 
 /* 공통 아이콘/텍스트 */
-.inline-button-icon {
+:where(.inline-card-button) .inline-button-icon {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -219,12 +221,12 @@
     height: 14px;
 }
 
-.inline-button-icon svg {
+:where(.inline-card-button) .inline-button-icon svg {
     width: 100%;
     height: 100%;
 }
 
-.inline-button-text {
+:where(.inline-card-button) .inline-button-text {
     font-size: 0.9em;
     font-weight: 500;
 }
@@ -240,7 +242,7 @@
         gap: 8px;
     }
 
-    .card-info { padding: 4px 6px; }
+    :where(.card-buttons-container) .card-info { padding: 4px 6px; }
 }
 
 .wb-style-editor.modal { width: min(90vw, 1100px); max-width: 100%; }
@@ -677,7 +679,8 @@
 .card-buttons-container[data-preset="pop"] .card-title { font-weight: 850; }
 .card-buttons-container[data-preset="pop"] .card-img-container:not(.is-only-image) { border-bottom: 2px solid #252336; }
 @media (prefers-reduced-motion: reduce) {
-    .card-buttons-container[data-preset] .card-item.is-clickable:hover { transition: none; transform: none; }
+    .card-buttons-container[data-preset] .card-item.is-clickable:hover,
+    .card-buttons-container .card-item.is-clickable:hover { transition: none; transform: none; }
 }
 
 /* Inline presets share the same line box in the editor, reader, and builder. */

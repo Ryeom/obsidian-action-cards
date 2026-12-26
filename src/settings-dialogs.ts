@@ -1,20 +1,19 @@
 import { App, Modal, Notice, Setting } from "obsidian";
 import { strings } from "./i18n";
 
-export function confirmRemoval(app: App, name: string, remove: () => Promise<void>) {
+export function confirmRemoval(app: App, name: string, remove: () => Promise<boolean>) {
 	const modal = new Modal(app);
 	modal.titleEl.setText(strings.palette.deleteTitle(name));
 	modal.contentEl.createEl("p", { text: strings.palette.confirmDelete });
 	new Setting(modal.contentEl)
 		.addButton(btn => btn.setButtonText(strings.common.cancel).onClick(() => modal.close()))
 		.addButton(btn => btn.setButtonText(strings.common.delete).setClass("mod-warning").onClick(async () => {
-			await remove();
-			modal.close();
+			if (await remove()) modal.close();
 		}));
 	modal.open();
 }
 
-export function editPalette(app: App, palette: Record<string, string>, save: (next: Record<string, string>) => Promise<void>) {
+export function editPalette(app: App, palette: Record<string, string>, save: (next: Record<string, string>) => Promise<boolean>) {
 	const modal = new Modal(app);
 	modal.modalEl.addClass("ac-palette-dialog");
 	modal.titleEl.setText(strings.palette.title);
@@ -46,8 +45,7 @@ export function editPalette(app: App, palette: Record<string, string>, save: (ne
 				new Notice(strings.palette.uniqueColor);
 				return;
 			}
-			await save(next);
-			modal.close();
+			if (await save(next)) modal.close();
 		}));
 	modal.open();
 }

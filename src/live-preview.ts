@@ -1,6 +1,7 @@
 import { editorInfoField, editorLivePreviewField } from "obsidian";
 import { syntaxTree } from "@codemirror/language";
 import { Decoration, EditorView, ViewPlugin, ViewUpdate } from "@codemirror/view";
+import { isInlineAction } from "./action-policy";
 import { InlineButtonWidget } from "./inline-button";
 import type WithButtonsPlugin from "./main";
 
@@ -9,7 +10,7 @@ export function* inlineRanges(text: string, offset: number, selections: readonly
 	for (const match of text.matchAll(/`\[!([^`\n]+?)!\]`/g)) {
 		const start = offset + match.index;
 		const end = start + match[0].length;
-		if (!match[1] || selections.some(range => range.from <= end && range.to >= start)) continue;
+		if (!match[1] || !isInlineAction(match[1]) || selections.some(range => range.from <= end && range.to >= start)) continue;
 		yield { from: start + 1, to: end - 1, content: match[1] };
 	}
 }

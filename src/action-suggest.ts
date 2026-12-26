@@ -1,3 +1,4 @@
+import { inSection } from "./editor-context";
 import { strings } from "./i18n";
 import { renderKeyword } from "./suggestion";
 import {
@@ -28,9 +29,9 @@ export default class ActionSuggest extends EditorSuggest<ActionKeyword> {
     onTrigger(cursor: EditorPosition, editor: Editor, file: TFile | null): EditorSuggestTriggerInfo | null {
         const line = editor.getLine(cursor.line);
         const sub = line.substring(0, cursor.ch);
-        const match = sub.match(/action\s*[:|]\s*$/);
+        const match = /^\s*action\s*[:|]\s*$/.test(sub);
 
-        if (match) {
+        if (match && inSection(editor, cursor.line, "card")) {
             return {
                 start: { line: cursor.line, ch: sub.length },
                 end: cursor,

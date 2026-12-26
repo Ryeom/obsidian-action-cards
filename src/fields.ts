@@ -8,6 +8,11 @@ export interface NoteData {
 	properties?: Record<string, unknown>;
 }
 
+// Obsidian keeps the same file object when a note or its parent folder moves.
+export function sourceNote(app: App, path: string) {
+	return (path && app.vault.getAbstractFileByPath(path)) || { path };
+}
+
 export function noteData(app: App, path: string): NoteData {
 	return { path, properties: path ? app.metadataCache.getCache(path)?.frontmatter : undefined };
 }

@@ -6,7 +6,7 @@ import { splitFields } from "./syntax";
 import type WithButtonsPlugin from "./main";
 
 type ActionApp = App & {
-	commands?: { executeCommandById(id: string): boolean };
+	commands?: { executeCommandById?(id: string): boolean };
 	internalPlugins?: {
 		getPluginById?(id: string): {
 			enabled?: boolean;
@@ -16,13 +16,13 @@ type ActionApp = App & {
 };
 
 function openUrl(plugin: WithButtonsPlugin, address: string, scheme?: string) {
+	plugin.cancelFallback?.();
 	const url = /^https?:\/\//i.test(address) ? address : `https://${address}`;
 	if (!Platform.isMobile || !scheme || !/^[a-z][a-z\d+.-]*:/i.test(scheme) ||
 		/^(javascript|data|file|vbscript|blob):/i.test(scheme)) {
 		window.open(url);
 		return;
 	}
-	plugin.cancelFallback?.();
 	const doc = activeDocument;
 	const cancel = () => {
 		doc.removeEventListener("visibilitychange", onChange);
@@ -60,7 +60,7 @@ export async function handleAction(plugin: WithButtonsPlugin, action: string, so
 				new Notice(strings.notice.copied);
 				break;
 			case "command":
-				if (!app.commands?.executeCommandById(value)) {
+				if (!app.commands?.executeCommandById?.(value)) {
 					new Notice(strings.notice.command(value));
 				}
 				break;
@@ -86,9 +86,18 @@ export async function handleAction(plugin: WithButtonsPlugin, action: string, so
 					new Notice(strings.notice.file);
 					return;
 				}
-				await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
-					fm[first] = !fm[first];
-				});
+				// Abort the update rather than replacing an existing text, list or number.
+				const invalidProperty = new Error("Expected a checkbox property");
+				try {
+					await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+						const current = fm[first];
+						if (first in Object.prototype || (current != null && typeof current !== "boolean")) throw invalidProperty;
+						fm[first] = !current;
+					});
+				} catch (error) {
+					if (error !== invalidProperty) throw error;
+					new Notice(strings.notice.checkbox);
+				}
 				break;
 			}
 			default:
