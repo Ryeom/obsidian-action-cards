@@ -1,11 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { createJiti } from "jiti";
 
 const jiti = createJiti(import.meta.url);
 const { readDraft, serialize, validate } = await jiti.import("../src/builder/model.ts");
 const { readInline, inlineContent, validateInline } = await jiti.import("../src/builder/inline-model.ts");
+
+test("the guides and screenshot gallery link to existing files and headings", () => {
+	for (const path of ["README.md", "docs/README.ko.md", "docs/screenshots/README.md", "docs/syntax.md", "docs/try-it.md"]) {
+		const page = new URL("../" + path, import.meta.url);
+		const markdown = readFileSync(page, "utf8");
+		for (const [, href] of markdown.matchAll(/\]\(([^)\s]+)\)/g)) {
+			const target = new URL(href, page);
+			if (target.protocol !== "file:") continue;
+			const message = `${path} → ${href}`;
+			assert.ok(statSync(target, { throwIfNoEntry: false })?.isFile(), message);
+			if (!target.hash) continue;
+			const headings = readFileSync(target, "utf8").matchAll(/^#{1,6} (.+)$/gm);
+			const anchors = Array.from(headings, ([, title]) => title.trim().toLowerCase().replaceAll(" ", "-"));
+			assert.ok(anchors.includes(decodeURIComponent(target.hash.slice(1))), message);
+		}
+	}
+});
 
 test("the playground can be reopened by both builders and only uses search and copy", () => {
 	const note = readFileSync(new URL("../docs/try-it.md", import.meta.url), "utf8").replaceAll("\r\n", "\n");

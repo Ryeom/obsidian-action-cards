@@ -1,10 +1,22 @@
 # Action Cards
 
-Turn a note into a dashboard or put a shortcut right inside a sentence. Build cards and inline buttons with a live preview, then edit them later in plain Markdown.
+Build dashboards and inline buttons in Obsidian. Preview each shortcut as you edit it, then save it in your note as plain Markdown.
 
-[한국어 사용법](./docs/README.ko.md) · [Try a sample note](./docs/try-it.md) · [Markdown reference](./docs/syntax.md) · [Screenshots](./docs/screenshots/README.md)
+[한국어 사용법](./docs/README.ko.md) · [Install](#install-or-update-manually) · [Try a sample note](./docs/try-it.md) · [Markdown reference](./docs/syntax.md) · [Screenshots](./docs/screenshots/README.md)
 
 ![A studio dashboard with three Cover cards, inline buttons and five Launcher shortcuts](./docs/screenshots/en/01-studio.png)
+
+## Install or update manually
+
+Requires Obsidian 1.5.7 or later. Action Cards was previously called **With Buttons**. The plugin ID and folder name remain `with-buttons`.
+
+This guide covers **2.0.0**. The 1.0 and 1.1 pre-releases do not include the card or inline button builders.
+
+1. [Build from source](#develop) or download a [GitHub release](https://github.com/Ryeom/obsidian-with-buttons/releases) of 2.0.0 or later when available.
+2. Copy `main.js`, `manifest.json` and `styles.css` from the same build into `<vault>/.obsidian/plugins/with-buttons/`. Keep your existing `data.json` when upgrading.
+3. Reload Obsidian and enable **Action Cards** under **Settings → Community plugins**.
+
+**Upgrading from 1.x?** Version 2.0.0 removes JavaScript execution from notes. Existing `js` buttons are disabled and the old permission is ignored. Your Markdown stays intact. Basic `dv.current()` fields work without Dataview. See [supported fields and migration](./docs/syntax.md#note-fields).
 
 ## Make your first shortcut
 
@@ -46,7 +58,7 @@ To try the examples without a download, use **Settings → Action Cards → Help
 
 ## Share presets between vaults
 
-In version 1.6.0 or later, open **Settings → Action Cards → My presets → Share presets**. Try the [starter pack](./docs/starter-presets.json) with two card designs and two inline designs.
+Open **Settings → Action Cards → My presets → Share presets**. Try the [starter pack](./docs/starter-presets.json) with two card designs and two inline designs.
 
 1. **Export** lets you select saved designs. Choose **Copy JSON** or **Save to vault**. Files are saved at the vault root as `Action Cards presets.json` with a numeric suffix if needed.
 2. In the destination vault, choose **Import** and select a JSON file, or paste the JSON and select **Preview**.
@@ -64,19 +76,9 @@ In either builder, use `${file.name}` for the current note’s name or `${prop.s
 `[!toggle|${prop.done ? "Reopen" : "Mark done"}|done!]`
 ```
 
-**Upgrading to 2.0.0** removes script execution. Existing `js` buttons are disabled and the old permission is ignored. Your Markdown stays intact. Basic `dv.current()` fields still work without Dataview. See [supported fields and migration](./docs/syntax.md#note-fields) for examples and limits.
-
 ## Language
 
 Action Cards follows the Obsidian interface language. Korean uses the original Korean file names for notes created from templates. Other languages use English and names such as `Untitled 2026-12-26 09-05-03.md`. Before Obsidian 1.8.7, the plugin uses the device language. Changing languages leaves existing notes, preset names and Markdown syntax unchanged.
-
-## Install or update manually
-
-Requires Obsidian 1.5.7 or later. The plugin was previously named **With Buttons**. Its folder and ID remain `with-buttons`.
-
-1. Build from source or use the three files from a [matching release](https://github.com/Ryeom/obsidian-with-buttons/releases). Both builders are available from 1.4.0. Saved presets require 1.5.0 or later.
-2. Place `main.js`, `manifest.json` and `styles.css` in `<vault>/.obsidian/plugins/with-buttons/`. Keep your existing `data.json` when upgrading.
-3. Reload Obsidian and enable **Action Cards** under **Settings → Community plugins**.
 
 ## Privacy and permissions
 
@@ -95,4 +97,12 @@ npm test
 npm run build
 ```
 
-Use `npm run dev` for watch mode. See the [license](./LICENSE).
+Use `npm run dev` for watch mode. The entry point is `src/main.ts`. The build produces `main.js` in the repository root.
+
+## Support
+
+[Report a bug or suggest a feature](https://github.com/Ryeom/obsidian-with-buttons/issues/new/choose) in English or Korean. Remove private note content, file paths and URLs before posting.
+
+## License
+
+[BSD Zero Clause License (0BSD)](./LICENSE)

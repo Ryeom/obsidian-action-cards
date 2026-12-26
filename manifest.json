@@ -3,7 +3,7 @@
 	"name": "Action Cards",
 	"version": "2.0.0",
 	"minAppVersion": "1.5.7",
-	"description": "Build grids of image cards and inline buttons that open notes, run commands, search your vault, and create notes from templates.",
+	"description": "Build dashboards and inline buttons in Markdown with live previews and reusable design presets.",
 	"author": "Ryeom",
 	"authorUrl": "https://github.com/Ryeom",
 	"isDesktopOnly": false
