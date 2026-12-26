@@ -2,7 +2,9 @@
 
 홈 노트에는 카드로 바로가기를 모아두고, 본문에는 문장 사이에 작은 버튼을 넣어 보세요. 두 생성기 모두 결과를 노트 안에 Markdown으로 저장합니다.
 
-[English](../README.md) · [실습용 노트](./try-it.md) · [Markdown 문법](./syntax.md)
+[English](../README.md) · [실습용 노트](./try-it.md) · [Markdown 문법](./syntax.md) · [실제 화면](./screenshots/README.md)
+
+![커버 카드, 문장 속 버튼, 런처를 함께 사용한 작업실 노트](./screenshots/ko/01-studio.png)
 
 ## 카드 만들기
 

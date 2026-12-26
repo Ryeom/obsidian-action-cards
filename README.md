@@ -2,15 +2,17 @@
 
 Turn a note into a dashboard or put a shortcut right inside a sentence. Build cards and inline buttons with a live preview, then edit them later in plain Markdown.
 
-[한국어 사용법](./docs/README.ko.md) · [Try a sample note](./docs/try-it.md) · [Markdown reference](./docs/syntax.md)
+[한국어 사용법](./docs/README.ko.md) · [Try a sample note](./docs/try-it.md) · [Markdown reference](./docs/syntax.md) · [Screenshots](./docs/screenshots/README.md)
 
-![A card grid with two shortcuts and the design picker open](./docs/en/card-builder.png)
+![A studio dashboard with three Cover cards, inline buttons and five Launcher shortcuts](./docs/screenshots/en/01-studio.png)
 
 ## Make your first shortcut
 
 1. In an editable note, open the command palette and run **Action Cards → Create or edit cards**.
 2. Name the first card **Find tasks**. Keep **Search vault** and the query `#todo`, or choose **Open note** and browse for a note.
 3. Pick a design below the preview and select **Insert cards**. Switch to Reading view to try it.
+
+![A card grid with two shortcuts and the design picker open](./docs/en/card-builder.png)
 
 For an inline button, select a phrase and run **Action Cards → Create or edit inline button**. Both commands are also available in the editor context menu. The preview shows how the buttons will look without running their actions.
 
