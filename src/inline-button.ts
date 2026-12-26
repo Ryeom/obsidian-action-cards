@@ -44,7 +44,7 @@ export class InlineButtonWidget extends WidgetType {
 
 	toDOM(view: EditorView) {
 		// Keep the widget in its editor's document, including pop-out windows.
-		const span = view.dom.ownerDocument.createDocumentFragment().createSpan();
+		const span = view.dom.ownerDocument.adoptNode(createSpan());
 		const child = new InlineButtonChild(span, this.plugin, this.content, this.path);
 		mounted.set(span, child);
 		child.load();
