@@ -6,7 +6,7 @@ import type WithButtonsPlugin from "../main";
 import { inlinePresets, parseInline } from "../syntax";
 import { button, Controls } from "./form";
 import { inlineContent, newInline } from "./inline-model";
-import { t } from "./labels";
+import { strings } from "../i18n";
 import { newCard, serialize } from "./model";
 import { names } from "./preset-picker";
 
@@ -20,7 +20,7 @@ export function editDesign(plugin: WithButtonsPlugin, design: Design, previous?:
 export class DesignEditor extends Modal {
 	private ui = new Component();
 	private grid = this.design.kind === "card" ? exampleGrid(this.design) : undefined;
-	private inline = { ...newInline(t("할 일 찾기", "Find tasks")), ...(this.design.kind === "inline" ? this.design : {}) };
+	private inline = { ...newInline(strings.common.findTasks), ...(this.design.kind === "inline" ? this.design : {}) };
 	private preview?: CardBlockRenderer;
 	private controls?: Controls;
 	private stage!: HTMLElement;
@@ -42,26 +42,25 @@ export class DesignEditor extends Modal {
 		this.modalEl.addClass("ac-builder", "ac-design-editor");
 		this.modalEl.toggleClass("ac-inline-builder", !this.grid);
 		setIcon(this.titleEl.createSpan(), "bookmark");
-		this.titleEl.createSpan({ text: this.previous ? t("프리셋 편집", "Edit preset") :
-			this.grid ? t("카드 프리셋 저장", "Save card preset") : t("인라인 프리셋 저장", "Save inline preset") });
+		this.titleEl.createSpan({ text: this.previous ? strings.presets.editPreset :
+			this.grid ? strings.presets.saveCard : strings.presets.saveInline });
 		const body = this.contentEl.createDiv({ cls: "ac-body" });
 		const left = body.createDiv({ cls: "ac-left" });
 		const field = left.createEl("label", { cls: "ac-field" });
-		field.createSpan({ text: t("프리셋 이름", "Preset name") });
+		field.createSpan({ text: strings.presets.name });
 		this.name = field.createEl("input", { type: "text", value: this.previous?.name ?? "",
-			placeholder: this.grid ? t("예시 · 주간 대시보드", "Weekly dashboard") : t("예시 · 중요 메모", "Important notes") });
+			placeholder: this.grid ? strings.presets.weekly : strings.presets.important });
 		this.stage = left.createDiv({ cls: "ac-stage" });
 		const check = left.createEl("label", { cls: "ac-row" });
 		this.makeDefault = check.createEl("input", { type: "checkbox" });
 		this.makeDefault.checked = !!this.previous && this.plugin.settings.defaults[this.design.kind] === "saved:" + this.previous.name;
-		check.createSpan({ text: t("새로 만들 때 기본으로 사용", "Use by default for new items") });
-		left.createDiv({ cls: "ac-note", text: t("디자인만 저장합니다. 기존 노트는 변경되지 않습니다.",
-			"Only the design is saved. Existing notes stay unchanged.") });
+		check.createSpan({ text: strings.presets.useByDefault });
+		left.createDiv({ cls: "ac-note", text: strings.presets.onlyDesign });
 		this.form = body.createDiv({ cls: "ac-right" });
 		const footer = this.contentEl.createDiv({ cls: "ac-row ac-footer" });
 		this.error = footer.createDiv({ attr: { role: "alert" } });
-		this.ui.registerDomEvent(button(footer, t("취소", "Cancel")), "click", () => this.close());
-		const save = button(footer, t("저장", "Save"));
+		this.ui.registerDomEvent(button(footer, strings.common.cancel), "click", () => this.close());
+		const save = button(footer, strings.common.save);
 		save.addClass("mod-cta");
 		this.ui.registerDomEvent(save, "click", () => { void this.submit(); });
 		this.ui.registerDomEvent(this.name, "keydown", e => {
@@ -79,16 +78,16 @@ export class DesignEditor extends Modal {
 		if (grid) {
 			ui.layout(this.form, grid, Object.keys(this.plugin.settings.customStyles));
 			const row = this.form.createDiv({ cls: "ac-row ac-color-steps" });
-			const label = t("카드 색상 순서", "Card color sequence");
+			const label = strings.presets.sequence;
 			const index = row.createEl("select", { cls: "dropdown", attr: { "aria-label": label } });
-			grid.cards.forEach((_, i) => index.createEl("option", { text: t(`카드 ${i + 1} 색상`, `Card ${i + 1} colors`), value: String(i) }));
+			grid.cards.forEach((_, i) => index.createEl("option", { text: strings.presets.cardColors(i + 1), value: String(i) }));
 			index.value = String(this.current);
 			ui.registerDomEvent(index, "change", () => { this.current = Number(index.value); this.redraw(); });
-			ui.registerDomEvent(button(row, t("색상 순서 추가", "Add color pair"), "plus"), "click", () => {
+			ui.registerDomEvent(button(row, strings.presets.addPair, "plus"), "click", () => {
 				this.current = grid.cards.push(newCard()) - 1;
 				this.redraw();
 			});
-			const remove = button(row, t("색상 순서 삭제", "Remove color pair"), "minus");
+			const remove = button(row, strings.presets.removePair, "minus");
 			remove.disabled = grid.cards.length === 1;
 			ui.registerDomEvent(remove, "click", () => {
 				grid.cards.splice(this.current, 1);
@@ -123,7 +122,7 @@ export class DesignEditor extends Modal {
 			}
 			return;
 		}
-		const titles = [t("할 일", "Tasks"), t("일정", "Calendar"), t("프로젝트", "Projects")];
+		const titles = [strings.presets.tasks, strings.presets.calendar, strings.presets.projects];
 		const cards = this.grid.cards.map((c, i) => ({ ...c, title: titles[i % 3]!, icon: ["star", "calendar", "folder"][i % 3]! }));
 		const wrap = this.stage.createDiv({ cls: "ac-canvas" });
 		if (cards.length === 1 && this.grid.preset !== "list") {
@@ -146,11 +145,11 @@ export class DesignEditor extends Modal {
 		const { designs, defaults } = this.plugin.settings;
 		const next = { designs: [...designs], defaults: { ...defaults } };
 		if (!validDesign(design)) {
-			this.error.setText(t("색상과 스타일 값을 확인하세요.", "Check the color and style values."));
+			this.error.setText(strings.presets.invalidStyle);
 			return;
 		}
 		if (!storeDesign(next, design, name, this.previous)) {
-			this.error.setText(t("사용하지 않은 프리셋 이름을 입력하세요.", "Enter a unique preset name."));
+			this.error.setText(strings.presets.uniqueName);
 			this.name.focus();
 			return;
 		}
@@ -160,14 +159,14 @@ export class DesignEditor extends Modal {
 		try {
 			await this.plugin.saveLibrary(next);
 		} catch {
-			this.error.setText(t("저장할 수 없습니다. 다시 시도하세요.", "Couldn't save. Try again."));
+			this.error.setText(strings.common.saveFailed);
 			this.saving = false;
 			return;
 		}
 		if (this.plugin.designer !== this) return;
 		this.close();
 		this.onSaved?.({ ...design, name });
-		new Notice(t("프리셋을 저장했습니다.", "Preset saved."));
+		new Notice(strings.presets.saved);
 	}
 
 	onClose() {

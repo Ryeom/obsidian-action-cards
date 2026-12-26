@@ -1,3 +1,4 @@
+import { strings } from "./i18n";
 import { renderKeyword } from "./suggestion";
 import {
     App, TFile,
@@ -13,13 +14,13 @@ interface ActionKeyword {
 
 export default class ActionSuggest extends EditorSuggest<ActionKeyword> {
     private actionList: ActionKeyword[] = [
-        { label: "url", value: "url | ", desc: "외부 웹사이트 연결 (데스크탑/모바일 대응)", icon: "external-link" },
-        { label: "create", value: "create | ", desc: "템플릿 기반 새 파일 생성 및 속성 주입", icon: "plus-square" },
-        { label: "open", value: "open | ", desc: "옵시디언 내부 파일 또는 링크 열기", icon: "file-text" },
-        { label: "copy", value: "copy | ", desc: "지정한 텍스트를 클립보드에 복사", icon: "copy" },
-        { label: "command", value: "command | ", desc: "옵시디언 명령(Command) 실행", icon: "terminal" },
-        { label: "search", value: "search | ", desc: "전체 검색창 열기 및 검색어 입력", icon: "search" },
-        { label: "toggle", value: "toggle | ", desc: "프론트매터 속성 true/false 토글", icon: "toggle-left" }
+        { label: "url", value: "url | ", desc: strings.suggest.url, icon: "external-link" },
+        { label: "create", value: "create | ", desc: strings.suggest.create, icon: "plus-square" },
+        { label: "open", value: "open | ", desc: strings.suggest.open, icon: "file-text" },
+        { label: "copy", value: "copy | ", desc: strings.suggest.copy, icon: "copy" },
+        { label: "command", value: "command | ", desc: strings.suggest.command, icon: "terminal" },
+        { label: "search", value: "search | ", desc: strings.suggest.search, icon: "search" },
+        { label: "toggle", value: "toggle | ", desc: strings.suggest.toggle, icon: "toggle-left" }
     ];
 
     constructor(app: App) { super(app); }

@@ -1,3 +1,4 @@
+import { strings } from "./i18n";
 import { renderKeyword } from "./suggestion";
 import {
     App, TFile,
@@ -13,14 +14,14 @@ interface SettingKeyword {
 
 export default class SettingSuggest extends EditorSuggest<SettingKeyword> {
     private allSettings: SettingKeyword[] = [
-        { label: "preset", value: "preset: ", desc: "카드 디자인 (classic / minimal / launcher / list / cover / pop)", icon: "layout-grid" },
-        { label: "direction", value: "direction: ", desc: "카드 배치 방향 (vertical / horizontal)", icon: "arrow-up-right" },
-        { label: "ratio", value: "ratio: ", desc: "카드 전체 가로세로 비율 (예: 1:1, 16:9)", icon: "maximize" },
-        { label: "img-ratio", value: "img-ratio: ", desc: "이미지가 차지하는 비율 (%)", icon: "image" },
-        { label: "title-size", value: "title-size: ", desc: "제목 글자 크기 (px)", icon: "type" },
-        { label: "desc-size", value: "desc-size: ", desc: "설명 글자 크기 (px)", icon: "align-left" },
-        { label: "columns", value: "columns: ", desc: "열 수 지정 (미설정 시 카드 개수)", icon: "columns-3" },
-        { label: "style", value: "style: ", desc: "등록된 커스텀 CSS 스타일 ID 적용", icon: "palette" }
+        { label: "preset", value: "preset: ", desc: strings.suggest.preset, icon: "layout-grid" },
+        { label: "direction", value: "direction: ", desc: strings.suggest.direction, icon: "arrow-up-right" },
+        { label: "ratio", value: "ratio: ", desc: strings.suggest.ratio, icon: "maximize" },
+        { label: "img-ratio", value: "img-ratio: ", desc: strings.suggest.imgRatio, icon: "image" },
+        { label: "title-size", value: "title-size: ", desc: strings.suggest.titleSize, icon: "type" },
+        { label: "desc-size", value: "desc-size: ", desc: strings.suggest.descSize, icon: "align-left" },
+        { label: "columns", value: "columns: ", desc: strings.suggest.columns, icon: "columns-3" },
+        { label: "style", value: "style: ", desc: strings.suggest.style, icon: "palette" }
     ];
 
     constructor(app: App) { super(app); }
@@ -28,10 +29,8 @@ export default class SettingSuggest extends EditorSuggest<SettingKeyword> {
     onTrigger(cursor: EditorPosition, editor: Editor, file: TFile | null): EditorSuggestTriggerInfo | null {
         const line = editor.getLine(cursor.line);
 
-        // 1. 이미 설정이 완료된 줄은 무시
         if (/[:|]/.test(line)) return null;
 
-        // 2. 위로 탐색하며 현재 코드 블록의 범위를 확인
         let isInsideSetting = false;
         for (let i = cursor.line - 1; i >= 0; i--) {
             const l = editor.getLine(i);

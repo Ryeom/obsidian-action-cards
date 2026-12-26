@@ -3,7 +3,7 @@ import { readLibrary, type Library } from "./designs";
 import { DesignEditor } from "./builder/design-editor";
 import { InlineBuilder, openInlineBuilder } from "./builder/inline-modal";
 import { CardBuilder, openBuilder } from "./builder/modal";
-import { t } from "./builder/labels";
+import { strings } from "./i18n";
 import { Plugin } from "obsidian";
 import { DEFAULT_SETTINGS, WithButtonsSettings, WithButtonsSettingTab } from "./settings";
 import FileSuggest from "./file-suggest";
@@ -65,14 +65,14 @@ export default class WithButtonsPlugin extends Plugin {
 		this.settingsTab = new WithButtonsSettingTab(this.app, this);
 		this.addSettingTab(this.settingsTab);
 
-		const builderName = t("카드 만들기 또는 편집", "Create or edit cards");
+		const builderName = strings.commands.cards;
 		this.addCommand({
 			id: "open-card-builder",
 			name: builderName,
 			icon: "panels-top-left",
 			editorCallback: (editor, ctx) => openBuilder(this, editor, ctx)
 		});
-		const inlineName = t("인라인 버튼 만들기 또는 편집", "Create or edit inline button");
+		const inlineName = strings.commands.inline;
 		this.addCommand({
 			id: "open-inline-builder",
 			name: inlineName,
@@ -87,9 +87,12 @@ export default class WithButtonsPlugin extends Plugin {
 		}));
 		this.addCommand({
 			id: "insert-card-block",
-			name: t("카드 블록 삽입", "Insert card block"),
+			name: strings.commands.insert,
 			editorCallback: (editor) => {
-				const snippet = "```card-buttons\n[setting]\ncolumns: 3\nratio: 3:4\nimg-ratio: 60\n\n[card]\ntitle: 제목\ndesc: 설명\naction: url|https://\n```";
+				const snippet = [
+					"```card-buttons", "[setting]", "columns: 3", "ratio: 3:4", "img-ratio: 60", "", "[card]",
+					`title: ${strings.form.title}`, `desc: ${strings.form.description}`, "action: url|https://", "```"
+				].join("\n");
 				editor.replaceSelection(snippet);
 			}
 		});

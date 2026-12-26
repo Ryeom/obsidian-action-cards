@@ -1,7 +1,7 @@
 import { App, Notice, PluginSettingTab, requireApiVersion, Setting, setIcon } from "obsidian";
 import type WithButtonsPlugin from "./main";
 import { CSSEditModal } from "./style-editor";
-import { t } from "./builder/labels";
+import { strings } from "./i18n";
 import { editDesign } from "./builder/design-editor";
 import { deleteDesign, initialDesign, type Design, type Kind, type Library, type SavedDesign } from "./designs";
 import { labels, names } from "./builder/preset-picker";
@@ -70,7 +70,7 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 		const settings = this.plugin.settings;
 		const card = kind === "card";
 		return {
-			name: card ? t("카드", "Cards") : t("인라인 버튼", "Inline buttons"),
+			name: card ? strings.settings.cards : strings.settings.inlineButtons,
 			render: setting => {
 				thumbnail(setting, initialDesign(kind, settings));
 				setting.addDropdown(drop => {
@@ -91,8 +91,8 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 		const card = entry.kind === "card";
 		return {
 			id: entry.kind + ":" + entry.name, name: entry.name,
-			desc: card ? t("카드", "Card") + " · " + labels[entry.preset][0] + (entry.preset === "list" ? "" : " · " + entry.ratio) :
-				t("인라인 버튼", "Inline button") + " · " + names[entry.preset],
+			desc: card ? strings.common.card + " · " + labels[entry.preset][0] + (entry.preset === "list" ? "" : " · " + entry.ratio) :
+				strings.settings.inlineButton + " · " + names[entry.preset],
 			render: setting => {
 				thumbnail(setting, entry);
 				setting.settingEl.addClass("ac-library-row");
@@ -100,7 +100,7 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 				for (const pair of (entry.kind === "card" ? entry.colors : [entry]).slice(0, 5)) {
 					dots.createSpan().style.backgroundColor = pair.color || "var(--interactive-accent)";
 				}
-				setting.addExtraButton(btn => btn.setIcon("pencil").setTooltip(t("프리셋 편집", "Edit preset"))
+				setting.addExtraButton(btn => btn.setIcon("pencil").setTooltip(strings.presets.editPreset)
 					.onClick(() => editDesign(this.plugin, entry, entry)));
 				this.removeButton(setting, entry.name, async () => {
 					const { designs, defaults } = this.plugin.settings;
@@ -116,55 +116,55 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 		const settings = this.plugin.settings;
 		const { palettes, customStyles } = settings;
 		return [{
-			type: "group", heading: t("새 항목의 기본 디자인", "Defaults for new items"),
+			type: "group", heading: strings.settings.defaults,
 			items: [this.defaultRow("card"), this.defaultRow("inline")]
 		}, {
-			type: "group", heading: t("내 프리셋", "My presets"),
+			type: "group", heading: strings.presets.myPresets,
 			items: [{
-				name: t("프리셋 만들기", "Create a preset"),
-				desc: t("생성기에서 작업 중인 디자인도 저장할 수 있습니다.", "You can also save a design from either builder."),
+				name: strings.settings.createPreset,
+				desc: strings.settings.saveHint,
 				render: setting => {
 					setting.settingEl.addClass("ac-new-design");
 					for (const kind of ["card", "inline"] as const) {
 						setting.addButton(btn => {
-							btn.setButtonText(kind === "card" ? t("카드", "Card") : t("인라인", "Inline"));
+							btn.setButtonText(kind === "card" ? strings.common.card : strings.settings.inline);
 							setIcon(btn.buttonEl.createSpan(), "plus");
 							btn.onClick(() => editDesign(this.plugin, initialDesign(kind, settings)));
 						});
 					}
 				}
 			}, ...settings.designs.map(d => this.savedRow(d)), {
-				name: t("프리셋 공유", "Share presets"),
+				name: strings.settings.share,
 				render: setting => {
 					setting.settingEl.addClass("ac-share-setting");
-					setting.addButton(btn => btn.setButtonText(t("가져오기", "Import"))
+					setting.addButton(btn => btn.setButtonText(strings.settings.import)
 						.onClick(() => openTransfer(this.plugin, "import")));
-					setting.addButton(btn => btn.setButtonText(t("내보내기", "Export"))
+					setting.addButton(btn => btn.setButtonText(strings.settings.export)
 						.setDisabled(!settings.designs.length).onClick(() => openTransfer(this.plugin, "export")));
 				}
 			}]
 		}, {
-			type: "group", heading: t("색상과 스타일", "Colors and styles"),
+			type: "group", heading: strings.settings.colors,
 			items: [{
-				name: t("색상 팔레트", "Color palette"),
+				name: strings.palette.title,
 				render: setting => {
 					const dots = setting.controlEl.createDiv({ cls: "ac-dots" });
 					for (const color of Object.values(palettes).slice(0, 6)) dots.createSpan().style.backgroundColor = color;
-					setting.addButton(btn => btn.setButtonText(t("색상 관리", "Manage colors")).onClick(() =>
+					setting.addButton(btn => btn.setButtonText(strings.settings.manageColors).onClick(() =>
 						editPalette(this.app, palettes, async next => {
 							this.plugin.settings.palettes = next;
 							await this.save();
 						})));
 				}
 			}, {
-				name: t("카드 CSS", "Card CSS"),
-				desc: t("스타일 ID로 카드 그룹에 적용합니다.", "Apply a custom style to a grid by ID."),
+				name: strings.settings.css,
+				desc: strings.settings.cssHint,
 				render: setting => {
-					setting.addButton(btn => btn.setButtonText(t("스타일 추가", "Add style")).onClick(() => this.openStyle()));
+					setting.addButton(btn => btn.setButtonText(strings.settings.addStyle).onClick(() => this.openStyle()));
 				}
 			}, ...Object.keys(customStyles).map((id): Row => ({
 				id: "css:" + id, name: id, render: setting => {
-					setting.addExtraButton(btn => btn.setIcon("pencil").setTooltip(t("스타일 편집", "Edit style")).onClick(() => this.openStyle(id)));
+					setting.addExtraButton(btn => btn.setIcon("pencil").setTooltip(strings.settings.editStyle).onClick(() => this.openStyle(id)));
 					this.removeButton(setting, id, async () => {
 						delete customStyles[id];
 						this.updateStyleReferences(id, "");
@@ -173,19 +173,18 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 				}
 			}))]
 		}, {
-			type: "group", heading: t("도움말", "Help"),
+			type: "group", heading: strings.settings.help,
 			items: [{
-				name: t("예제 복사", "Copy examples"),
-				desc: t("새 노트에 붙여 넣고 명령 팔레트에서 카드나 인라인 버튼을 편집해 보세요.",
-					"Paste into a new note and edit the card or inline button from the command palette."),
+				name: strings.settings.copyExamples,
+				desc: strings.settings.examplesHint,
 				render: setting => {
-					setting.addButton(btn => btn.setButtonText(t("Markdown 복사", "Copy Markdown")).onClick(async () => {
-						const title = t("할 일 찾기", "Find tasks");
+					setting.addButton(btn => btn.setButtonText(strings.settings.copyMarkdown).onClick(async () => {
+						const title = strings.common.findTasks;
 						const snippet = markdown(newDraft(title)) + "\n\n" + inlineMarkdown({ ...newInline(title), value: "#todo" });
 						try {
 							await navigator.clipboard.writeText(snippet);
-							new Notice(t("예제를 복사했습니다.", "Examples copied."));
-						} catch { new Notice(t("복사할 수 없습니다.", "Unable to copy.")); }
+							new Notice(strings.settings.copied);
+						} catch { new Notice(strings.common.copyFailed); }
 					}));
 				}
 			}]
@@ -198,7 +197,7 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 		for (let n = 2; nextId in customStyles; n++) nextId = "theme_" + n;
 		new CSSEditModal(this.app, id ?? nextId, id ? customStyles[id]! : defaultCss, palettes, async (next, value) => {
 			if (next !== id && next in customStyles) {
-				new Notice(t("이미 사용 중인 스타일 ID입니다.", "Choose a unique style ID."));
+				new Notice(strings.settings.uniqueStyle);
 				return false;
 			}
 			if (id && next !== id) {
@@ -218,7 +217,7 @@ export class WithButtonsSettingTab extends PluginSettingTab {
 	}
 
 	private removeButton(setting: Setting, name: string, remove: () => Promise<void>) {
-		setting.addExtraButton(btn => btn.setIcon("trash-2").setTooltip(t("삭제", "Delete"))
+		setting.addExtraButton(btn => btn.setIcon("trash-2").setTooltip(strings.common.delete)
 			.onClick(() => confirmRemoval(this.app, name, remove)));
 	}
 }

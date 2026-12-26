@@ -1,6 +1,6 @@
 import { Component, Modal, Notice, setIcon } from "obsidian";
 import { button } from "../builder/form";
-import { t } from "../builder/labels";
+import { strings } from "../i18n";
 import { labels, names } from "../builder/preset-picker";
 import { drawThumbnail } from "../design-thumbnail";
 import type WithButtonsPlugin from "../main";
@@ -17,14 +17,14 @@ export function openTransfer(plugin: WithButtonsPlugin, mode: Mode) {
 function message(error: TransferError) {
 	const n = error.index;
 	return {
-		size: t("한 번에 최대 1MB, 프리셋 500개까지 지원합니다.", "Use up to 1 MB and 500 presets per file."),
-		syntax: t("JSON 문법을 확인하세요.", "Check the JSON syntax."),
-		format: t("Action Cards 프리셋 파일을 선택하세요.", "Choose an Action Cards preset file."),
-		version: t("지원하지 않는 프리셋 파일 버전입니다.", "Unsupported preset file version."),
-		empty: t("프리셋이 비어 있습니다.", "No presets in this file."),
-		item: t(`${n}번째 프리셋의 필드나 색상을 확인하세요.`, `Check the fields and colors of preset ${n}.`),
-		duplicate: n ? t(`${n}번째 프리셋 이름이 중복됩니다.`, `Duplicate name at preset ${n}.`) :
-			t("프리셋 목록이 변경되었습니다. 다시 열어 주세요.", "Your presets changed. Reopen the import.")
+		size: strings.transfer.size,
+		syntax: strings.transfer.syntax,
+		format: strings.transfer.format,
+		version: strings.transfer.version,
+		empty: strings.transfer.empty,
+		item: strings.transfer.item(n),
+		duplicate: n ? strings.transfer.duplicate(n) :
+			strings.transfer.changed
 	}[error.reason];
 }
 
@@ -42,7 +42,7 @@ export class TransferModal extends Modal {
 		this.modalEl.addClass("ac-transfer");
 		const importing = this.mode === "import";
 		setIcon(this.titleEl.createSpan(), importing ? "download" : "upload");
-		this.titleEl.createSpan({ text: importing ? t("프리셋 가져오기", "Import presets") : t("프리셋 내보내기", "Export presets") });
+		this.titleEl.createSpan({ text: importing ? strings.transfer.import : strings.transfer.export });
 		if (importing) this.input();
 		else this.review(this.plugin.settings.designs.map(design => ({ design, original: design.name, identical: false })));
 	}
@@ -58,7 +58,7 @@ export class TransferModal extends Modal {
 	private footer() {
 		this.contentEl.appendChild(this.error);
 		const row = this.contentEl.createDiv({ cls: "ac-transfer-footer" });
-		const cancel = button(row, t("취소", "Cancel"));
+		const cancel = button(row, strings.common.cancel);
 		this.ui.registerDomEvent(cancel, "click", () => this.close());
 		return row;
 	}
@@ -66,13 +66,13 @@ export class TransferModal extends Modal {
 	private input() {
 		this.reset();
 		const file = this.contentEl.createEl("input", { type: "file", attr: { accept: ".json,application/json", hidden: "" } });
-		const pick = button(this.contentEl, t("JSON 파일 선택", "Choose JSON file"), "file-json", true);
+		const pick = button(this.contentEl, strings.transfer.choose, "file-json", true);
 		pick.addClass("ac-file-pick");
 		const label = this.contentEl.createEl("label", { cls: "ac-field" });
-		label.createSpan({ text: t("또는 JSON 붙여 넣기", "Or paste JSON") });
+		label.createSpan({ text: strings.transfer.paste });
 		const text = label.createEl("textarea", { attr: { spellcheck: "false", placeholder: '{ "format": "action-cards-presets", … }' } });
 		text.value = this.source;
-		const preview = button(this.footer(), t("미리보기", "Preview"));
+		const preview = button(this.footer(), strings.common.preview);
 		preview.addClass("mod-cta");
 		const load = (value: string) => {
 			try {
@@ -80,7 +80,7 @@ export class TransferModal extends Modal {
 				this.source = value;
 				this.review(planImport(this.plugin.settings.designs, entries));
 			} catch (e) {
-				this.error.setText(e instanceof TransferError ? message(e) : t("파일을 확인하세요.", "Check your file."));
+				this.error.setText(e instanceof TransferError ? message(e) : strings.transfer.invalid);
 			}
 		};
 		this.ui.registerDomEvent(preview, "click", () => load(text.value));
@@ -93,7 +93,7 @@ export class TransferModal extends Modal {
 			try {
 				const value = await selected.text();
 				if (file.isConnected) load(value);
-			} catch { this.error.setText(t("파일을 읽을 수 없습니다.", "Unable to read file.")); }
+			} catch { this.error.setText(strings.transfer.unreadable); }
 		});
 	}
 
@@ -101,12 +101,12 @@ export class TransferModal extends Modal {
 		this.reset();
 		const importing = this.mode === "import";
 		this.contentEl.createDiv({ cls: "ac-note", text: importing ?
-			t("선택한 디자인을 추가합니다. 기존 프리셋과 기본값은 유지됩니다.", "Add selected designs. Existing presets and defaults stay unchanged.") :
-			t("디자인만 공유합니다. 노트 내용, 동작, 기본값은 포함되지 않습니다.", "Share designs only. Note content, actions and defaults stay private.") });
+			strings.transfer.importHint :
+			strings.transfer.exportHint });
 		const header = this.contentEl.createDiv({ cls: "ac-transfer-heading" });
 		const all = header.createEl("label");
 		const toggle = all.createEl("input", { type: "checkbox" });
-		all.createSpan({ text: t("전체 선택", "Select all") });
+		all.createSpan({ text: strings.transfer.all });
 		const count = header.createSpan({ attr: { "aria-live": "polite" } });
 		const list = this.contentEl.createDiv({ cls: "ac-transfer-list" });
 		const checks = rows.map(({ design, original, identical }) => {
@@ -116,11 +116,11 @@ export class TransferModal extends Modal {
 			drawThumbnail(row.createSpan({ cls: "ac-thumbnail", attr: { "aria-hidden": "true" } }), design);
 			const info = row.createSpan({ cls: "ac-transfer-info" });
 			info.createSpan({ text: design.name });
-			const kind = design.kind === "card" ? t("카드", "Card") + " · " + labels[design.preset][0] :
-				t("인라인", "Inline") + " · " + names[design.preset];
+			const kind = design.kind === "card" ? strings.common.card + " · " + labels[design.preset][0] :
+				strings.settings.inline + " · " + names[design.preset];
 			info.createSpan({ cls: "ac-note", text: kind + (design.kind === "card" && design.style ? " · CSS " + design.style : "") });
 			if (original !== design.name) {
-				row.createSpan({ cls: "ac-status", text: identical ? t("같은 디자인", "Identical") : t("새 이름", "Renamed") });
+				row.createSpan({ cls: "ac-status", text: identical ? strings.transfer.identical : strings.transfer.renamed });
 			} else {
 				const dots = row.createSpan({ cls: "ac-dots" });
 				for (const pair of (design.kind === "card" ? design.colors : [design]).slice(0, 5)) {
@@ -130,20 +130,19 @@ export class TransferModal extends Modal {
 			return check;
 		});
 		if (rows.some(r => r.design.kind === "card" && r.design.style)) {
-			this.contentEl.createDiv({ cls: "ac-note", text: t("CSS는 ID만 공유합니다. 대상 보관함에 같은 ID의 스타일이 있으면 적용됩니다.",
-				"Only CSS IDs are shared. Matching styles in the destination vault will apply.") });
+			this.contentEl.createDiv({ cls: "ac-note", text: strings.transfer.cssHint });
 		}
 		const footer = this.footer();
 		const selected = () => rows.filter((_, i) => checks[i]!.checked);
-		const primary = button(footer, importing ? t("가져오기", "Import") : t("보관함에 저장", "Save to vault"));
+		const primary = button(footer, importing ? strings.settings.import : strings.transfer.saveToVault);
 		primary.addClass("mod-cta");
-		const secondary = button(footer, importing ? t("뒤로", "Back") : t("JSON 복사", "Copy JSON"));
+		const secondary = button(footer, importing ? strings.transfer.back : strings.transfer.copy);
 		footer.insertBefore(secondary, primary);
 		const update = () => {
 			const n = selected().length;
 			toggle.checked = n === rows.length;
 			toggle.indeterminate = n > 0 && n < rows.length;
-			count.setText(t(`${n} / ${rows.length}개 선택`, `${n} of ${rows.length} selected`));
+			count.setText(strings.transfer.selected(n, rows.length));
 			primary.disabled = this.busy || !n;
 			secondary.disabled = this.busy || (!importing && !n);
 		};
@@ -163,8 +162,8 @@ export class TransferModal extends Modal {
 				new Notice(result);
 			} catch (e) {
 				this.error.setText(e instanceof TransferError ? message(e) :
-					copy ? t("클립보드에 복사할 수 없습니다.", "Unable to copy to the clipboard.") :
-						t("저장할 수 없습니다. 다시 시도하세요.", "Couldn't save. Try again."));
+					copy ? strings.common.copyFailed :
+						strings.common.saveFailed);
 			} finally { this.busy = false; update(); }
 		};
 		this.ui.registerDomEvent(primary, "click", () => { void run(false); });
@@ -176,20 +175,20 @@ export class TransferModal extends Modal {
 		const settings = this.plugin.settings;
 		if (this.mode === "import") {
 			await this.plugin.saveLibrary(mergeSelected(settings, rows));
-			return t(`프리셋 ${rows.length}개를 가져왔습니다.`, `Imported ${rows.length} preset(s).`);
+			return strings.transfer.imported(rows.length);
 		}
 		const text = exportBundle(rows.map(row => row.design), settings.palettes);
 		if (copy) {
 			const clipboard = this.contentEl.ownerDocument.defaultView?.navigator.clipboard;
 			if (!clipboard) throw new Error("Clipboard unavailable");
 			await clipboard.writeText(text);
-			return t("프리셋 JSON을 복사했습니다.", "Preset JSON copied.");
+			return strings.transfer.copied;
 		}
 		const vault = this.app.vault;
 		let path = "Action Cards presets.json";
 		for (let i = 2; await vault.adapter.exists(path); i++) path = `Action Cards presets (${i}).json`;
 		await vault.create(path, text);
-		return t(`보관함에 저장했습니다 · ${path}`, `Saved to vault · ${path}`);
+		return strings.transfer.saved(path);
 	}
 
 	onClose() {

@@ -5,7 +5,7 @@ import type WithButtonsPlugin from "../main";
 import { CardBlockRenderer } from "../card-renderer";
 import { prepareEdit } from "./editor";
 import { button, Controls } from "./form";
-import { messages, t } from "./labels";
+import { strings } from "../i18n";
 import { markdown, newCard, serialize, validate } from "./model";
 
 type Edit = NonNullable<ReturnType<typeof prepareEdit>>;
@@ -13,7 +13,7 @@ type Edit = NonNullable<ReturnType<typeof prepareEdit>>;
 export function openBuilder(plugin: WithButtonsPlugin, editor: Editor, ctx: MarkdownFileInfo) {
 	const edit = prepareEdit(editor);
 	if (!edit) {
-		new Notice(t("일반 본문이나 생성기로 만든 카드 블록에서 실행하세요.", "Place the cursor in regular text or a block created by the builder."));
+		new Notice(strings.cards.placement);
 		return;
 	}
 	plugin.builder?.close();
@@ -57,17 +57,17 @@ export class CardBuilder extends Modal {
 		}
 		this.modalEl.addClass("ac-builder");
 		setIcon(this.titleEl.createSpan(), "panels-top-left");
-		this.titleEl.createSpan({ text: this.edit.editing ? t("카드 편집", "Edit cards") : t("카드 만들기", "Create cards") });
+		this.titleEl.createSpan({ text: this.edit.editing ? strings.cards.edit : strings.cards.create });
 		const content = this.contentEl.createDiv({ cls: "ac-body" });
 		const left = content.createDiv({ cls: "ac-left" });
 		const top = left.createDiv({ cls: "ac-row" });
 		const tabs = top.createDiv({ cls: "ac-segments" });
-		for (const [code, label] of [[false, t("미리보기", "Preview")], [true, "Markdown"]] as const) {
+		for (const [code, label] of [[false, strings.common.preview], [true, "Markdown"]] as const) {
 			const tab = button(tabs, label);
 			this.tabs.push(tab);
 			this.ui.registerDomEvent(tab, "click", () => { this.code = code; this.refresh(); });
 		}
-		const add = button(top, t("카드 추가", "Add card"), "plus", true);
+		const add = button(top, strings.cards.add, "plus", true);
 		this.ui.registerDomEvent(add, "click", () => {
 			const colors = this.pattern?.colors;
 			this.draft.cards.push({ ...newCard(), ...(colors && colors[this.draft.cards.length % colors.length]) });
@@ -97,21 +97,21 @@ export class CardBuilder extends Modal {
 		const right = content.createDiv({ cls: "ac-right" });
 		const header = right.createDiv({ cls: "ac-row ac-header" });
 		this.count = header.createSpan();
-		this.tool(header, t("앞으로 이동", "Move earlier"), "arrow-left", () => this.move(-1));
-		this.tool(header, t("뒤로 이동", "Move later"), "arrow-right", () => this.move(1));
-		this.tool(header, t("복제", "Duplicate"), "copy", () => {
+		this.tool(header, strings.cards.earlier, "arrow-left", () => this.move(-1));
+		this.tool(header, strings.cards.later, "arrow-right", () => this.move(1));
+		this.tool(header, strings.cards.duplicate, "copy", () => {
 			this.draft.cards.splice(this.current + 1, 0, { ...this.card });
 			this.select(this.current + 1);
 		});
-		this.tool(header, t("삭제", "Remove"), "trash-2", () => {
+		this.tool(header, strings.cards.remove, "trash-2", () => {
 			this.draft.cards.splice(this.current, 1);
 			this.select(Math.min(this.current, this.draft.cards.length - 1));
 		});
 		this.form = right.createDiv({ cls: "ac-form" });
 		const footer = this.contentEl.createDiv({ cls: "ac-row ac-footer" });
 		this.error = footer.createDiv({ attr: { role: "alert" } });
-		this.ui.registerDomEvent(button(footer, t("취소", "Cancel")), "click", () => this.close());
-		const save = button(footer, this.edit.editing ? t("변경 사항 저장", "Save changes") : t("카드 삽입", "Insert cards"));
+		this.ui.registerDomEvent(button(footer, strings.common.cancel), "click", () => this.close());
+		const save = button(footer, this.edit.editing ? strings.common.saveChanges : strings.cards.insert);
 		save.addClass("mod-cta");
 		this.ui.registerDomEvent(save, "click", () => this.submit());
 		this.select(0, false);
@@ -142,7 +142,7 @@ export class CardBuilder extends Modal {
 		this.current = index;
 		this.code = false;
 		const total = this.draft.cards.length;
-		this.count.setText(`${t("카드", "Card")} ${index + 1} / ${total}`);
+		this.count.setText(`${strings.common.card} ${index + 1} / ${total}`);
 		this.tools[0]!.disabled = index === 0;
 		this.tools[1]!.disabled = index === total - 1;
 		this.tools[3]!.disabled = total === 1;
@@ -173,7 +173,7 @@ export class CardBuilder extends Modal {
 			wrap.style.setProperty("--ac-preview-ratio", this.draft.ratio.replace(":", " / "));
 			wrap.addClass("ac-single");
 		}
-		const cards = this.draft.cards.map(card => ({ ...card, title: card.title.trim() || t("카드 제목", "Card title") }));
+		const cards = this.draft.cards.map(card => ({ ...card, title: card.title.trim() || strings.form.cardTitle }));
 		this.preview = new CardBlockRenderer(wrap, serialize({ ...this.draft, cards }), this.plugin, this.path, true);
 		this.preview.load();
 		wrap.querySelectorAll<HTMLElement>(".card-item").forEach((card, i) => {
@@ -190,12 +190,12 @@ export class CardBuilder extends Modal {
 			const issue = validate(card);
 			if (issue) {
 				this.select(index);
-				this.error.setText(`${index + 1}. ${messages[issue]}`);
+				this.error.setText(`${index + 1}. ${strings.validation[issue]}`);
 				return;
 			}
 		}
 		if (!this.valid() || !this.edit.apply()) {
-			this.error.setText(t("원문이 변경되었습니다. 생성기를 다시 여세요.", "The note changed. Reopen the builder."));
+			this.error.setText(strings.common.changed);
 			return;
 		}
 		this.close();

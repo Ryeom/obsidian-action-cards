@@ -4,7 +4,7 @@ Turn a note into a dashboard or put a shortcut right inside a sentence. Build ca
 
 [한국어 사용법](./docs/README.ko.md) · [Try a sample note](./docs/try-it.md) · [Markdown reference](./docs/syntax.md)
 
-![A card grid with two shortcuts and the design picker open](./docs/card-builder.png)
+![A card grid with two shortcuts and the design picker open](./docs/en/card-builder.png)
 
 ## Make your first shortcut
 
@@ -14,7 +14,7 @@ Turn a note into a dashboard or put a shortcut right inside a sentence. Build ca
 
 For an inline button, select a phrase and run **Action Cards → Create or edit inline button**. Both commands are also available in the editor context menu. The preview shows how the buttons will look without running their actions.
 
-![A sentence containing the selected phrase as a button in the inline editor](./docs/inline-builder.png)
+![A sentence containing the selected phrase as a button in the inline editor](./docs/en/inline-builder.png)
 
 To edit a generated button, switch to Source mode, place the cursor inside its code and run the same command. In Live Preview, moving the cursor away from inline code reveals the button. If you added custom fields or comments, edit the Markdown directly to preserve them.
 
@@ -22,11 +22,11 @@ To edit a generated button, switch to Source mode, place the cursor inside its c
 
 **Cards** work well for a start page. Use Launcher for app-like shortcuts, List for compact rows, or Cover for a photo with a title. Cover draws a landscape when no image is set. Classic, Minimal and Pop let you adjust the split between the visual and text.
 
-![The same three shortcuts in all six card designs](./docs/presets.png)
+![The same three shortcuts in all six card designs](./docs/en/presets.png)
 
 **Inline buttons** work inside paragraphs. Choose Classic, Pill, Outline, Link, Marker or Keycap. Use the action's default icon, choose your own, or show text only.
 
-![Six inline buttons in a daily note](./docs/inline-presets.png)
+![Six inline buttons in a daily note](./docs/en/inline-presets.png)
 
 Both builders support opening notes and websites, searching the vault, running commands, copying text, creating notes from templates and toggling properties. Search requires the **Search** core plugin.
 
@@ -38,7 +38,7 @@ Select **Save preset** in either builder, give the design a name and select **Sa
 - **Inline buttons** remember the preset, colors and icon choice, including Auto and Text only. Labels and actions stay with the note.
 - Defaults are independent for cards and inline buttons. They only affect new items. Editing or deleting a preset never rewrites existing notes. Named palette colors and custom CSS are still resolved from the vault settings.
 
-![A named card preset with a two-color sequence and a live preview](./docs/preset-editor.png)
+![A named card preset with a two-color sequence and a live preview](./docs/en/preset-editor.png)
 
 To try the examples without a download, use **Settings → Action Cards → Help → Copy Markdown** and paste into a new note.
 
@@ -50,7 +50,7 @@ In version 1.6.0 or later, open **Settings → Action Cards → My presets → S
 2. In the destination vault, choose **Import** and select a JSON file, or paste the JSON and select **Preview**.
 3. Review the names and select **Import**. A name collision within the same type gets a new name such as `Aurora (2)`. Identical presets with the same name are unchecked by default.
 
-![Import preview with a name conflict and an identical preset](./docs/import.png)
+![Import preview with a name conflict and an identical preset](./docs/en/import.png)
 
 Only design fields and preset names are shared. Named card palette colors are exported as values. Custom CSS stays local, so a style ID uses the destination vault's matching CSS if present. Imports leave notes and defaults unchanged. Each file supports up to 500 designs and 1 MiB. Invalid files are rejected as a whole.
 
@@ -63,6 +63,10 @@ In either builder, use `${file.name}` for the current note’s name or `${prop.s
 ```
 
 **Upgrading to 2.0.0** removes script execution. Existing `js` buttons are disabled and the old permission is ignored. Your Markdown stays intact. Basic `dv.current()` fields still work without Dataview. See [supported fields and migration](./docs/syntax.md#note-fields) for examples and limits.
+
+## Language
+
+Action Cards follows the Obsidian interface language. Korean uses the original Korean file names for notes created from templates. Other languages use English and names such as `Untitled 2026-12-26 09-05-03.md`. Before Obsidian 1.8.7, the plugin uses the device language. Changing languages leaves existing notes, preset names and Markdown syntax unchanged.
 
 ## Install or update manually
 

@@ -1,5 +1,5 @@
 import { App, FuzzyMatch, FuzzySuggestModal, getIconIds, setIcon } from "obsidian";
-import { t } from "./labels";
+import { strings } from "../i18n";
 
 type Kind = "image" | "icon" | "note" | "command";
 interface Choice { value: string; name: string; icon: string; }
@@ -27,10 +27,10 @@ export class Picker extends FuzzySuggestModal<Choice> {
 		super(app);
 		this.items = choices(app, kind);
 		this.setPlaceholder({
-			image: t("보관함 이미지 검색", "Find a vault image"), note: t("노트 검색", "Find a note"),
-			icon: t("아이콘 검색", "Find an icon"), command: t("명령어 검색", "Find a command")
+			image: strings.picker.findImage, note: strings.picker.findNote,
+			icon: strings.form.findIcon, command: strings.picker.findCommand
 		}[kind]);
-		this.emptyStateText = t("검색 결과가 없습니다.", "No matches found.");
+		this.emptyStateText = strings.picker.empty;
 	}
 
 	getItems() { return this.items; }

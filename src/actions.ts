@@ -1,4 +1,5 @@
 import { blockedAction, opensSource } from "./action-policy";
+import { strings } from "./i18n";
 import { App, Notice, Platform, TFile } from "obsidian";
 import { createNewFileFromTemplate } from "./template";
 import { splitFields } from "./syntax";
@@ -56,11 +57,11 @@ export async function handleAction(plugin: WithButtonsPlugin, action: string, so
 				break;
 			case "copy":
 				await navigator.clipboard.writeText(value);
-				new Notice(`복사되었습니다: ${value}`);
+				new Notice(strings.notice.copied);
 				break;
 			case "command":
 				if (!app.commands?.executeCommandById(value)) {
-					new Notice(`명령어 실행 실패: '${value}' ID를 확인해주세요.`);
+					new Notice(strings.notice.command(value));
 				}
 				break;
 			case "open":
@@ -71,7 +72,7 @@ export async function handleAction(plugin: WithButtonsPlugin, action: string, so
 				if (search?.enabled !== false && search?.instance?.openGlobalSearch) {
 					search.instance.openGlobalSearch(value);
 				} else {
-					new Notice("검색 코어 플러그인을 켜 주세요.");
+					new Notice(strings.notice.search);
 				}
 				break;
 			}
@@ -82,7 +83,7 @@ export async function handleAction(plugin: WithButtonsPlugin, action: string, so
 				const file = second ? app.metadataCache.getFirstLinkpathDest(second, sourcePath)
 					: app.vault.getAbstractFileByPath(sourcePath);
 				if (!(file instanceof TFile) || file.extension !== "md") {
-					new Notice("파일을 찾을 수 없습니다.");
+					new Notice(strings.notice.file);
 					return;
 				}
 				await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
@@ -91,10 +92,10 @@ export async function handleAction(plugin: WithButtonsPlugin, action: string, so
 				break;
 			}
 			default:
-				new Notice(`알 수 없는 액션: ${type}`);
+				new Notice(strings.notice.unknown(type));
 		}
 	} catch (error) {
-		new Notice("액션 실행 중 오류가 발생했습니다.");
+		new Notice(strings.notice.failed);
 		console.error("Action Cards: Action execution failed:", error);
 	}
 }
