@@ -1,14 +1,14 @@
-import { readFileSync, writeFileSync } from "fs";
+import { writeFileSync } from "node:fs";
+import { readObject, requireVersion } from "./scripts/release.mjs";
 
-const targetVersion = process.env.npm_package_version;
-if (!targetVersion || !/^\d+\.\d+\.\d+$/.test(targetVersion)) {
-	throw new Error("Use npm version with a release version in x.y.z format.");
-}
+const target = process.env.npm_package_version;
+requireVersion("npm_package_version", target);
+const manifest = readObject("manifest.json");
+const versions = readObject("versions.json");
+requireVersion("manifest.json minAppVersion", manifest.minAppVersion);
 
-const manifest = JSON.parse(readFileSync("manifest.json", "utf8"));
-const versions = JSON.parse(readFileSync("versions.json", "utf8"));
-manifest.version = targetVersion;
-versions[targetVersion] = manifest.minAppVersion;
-
+// Each plugin release needs a key, even when the minimum app version is unchanged.
+manifest.version = target;
+versions[target] = manifest.minAppVersion;
 writeFileSync("manifest.json", JSON.stringify(manifest, null, "\t") + "\n");
 writeFileSync("versions.json", JSON.stringify(versions, null, "\t") + "\n");

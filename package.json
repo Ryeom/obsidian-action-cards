@@ -7,7 +7,9 @@
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-		"version": "node version-bump.mjs && tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"release:check": "node scripts/check-release.mjs",
+		"postbuild": "npm run release:check -- --assets",
+		"version": "node version-bump.mjs && npm run build && git add manifest.json versions.json",
 		"lint": "eslint src manifest.json",
 		"test": "node --test tests/*.test.mjs"
 	},
