@@ -112,6 +112,25 @@ npm run build
 
 Use `npm run dev` for watch mode. The entry point is `src/main.ts`. The build produces `main.js` in the repository root.
 
+## Release checks
+
+Run `npm run release:check` from a clean checkout. It reads the manifest, package,
+both lockfile versions and the current entry in `versions.json` without changing them.
+Every release needs its own key, even if the minimum Obsidian version stays the same.
+
+1. Run `npm ci`, `npm run lint`, `npm test` and `npm run build`. The build also checks
+   that `main.js` and `styles.css` exist and are nonempty.
+2. To cut a release, use `npm version patch` (or another stable `x.y.z`) on a clean
+   branch. npm creates a local commit and tag. Review all four JSON files in that commit.
+3. Before upload, run `npm run build` and `npm run release:check -- --assets --tag <tag>`
+   from the tagged checkout. Use the exact tag without a leading `v`. The check also
+   reads `RELEASE_TAG` or a GitHub tag ref when no explicit tag is supplied.
+   Attach `manifest.json`, `main.js` and `styles.css` individually.
+
+This repository maintains the release tools shared with Dynamic Lock. Keep
+`version-bump.mjs`, `scripts/release.mjs`, `scripts/check-release.mjs` and
+`tests/release.test.mjs` portable. Sync them together using the Dynamic Lock README.
+
 ## Support
 
 [Report a bug or suggest a feature](https://github.com/Ryeom/obsidian-action-cards/issues/new/choose) in English or Korean. Remove private note content, file paths and URLs before posting.
